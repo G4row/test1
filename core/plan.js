@@ -106,7 +106,7 @@ window.WSKPlan = (function () {
     d10.start = [-C - 0.3, yT2 - L / 4, 'end']; d10.end = null;
     var top = yT2, bot = yB2;
     for (var i = 0; i < 11; i++) (function (i) {
-      var X = X2(i), down = i % 2 === 0, lo = i === 0 ? 6 : 0, hi = i === 0 ? 29 : 39;
+      var X = X2(i), down = i % 2 === 0, lo = i === 0 ? 6 : 0, hi = 39;          // D11 starts at -006-; D11-3 (-030- … -039-) since Dec 2026
       var a = aisle({ id: 'D' + (11 + i), hall: 2, kind: 'v', dir: down ? 'down' : 'up', lo: lo, hi: hi, odd: true, even: true,
         has: function (p) { return p >= lo && p <= hi; },
         at: function (p) { return [X, down ? yA + dd(p) : yA + 4 * B - dd(p)]; }, lane: [X - L / 2, yA, L, 4 * B] });

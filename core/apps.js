@@ -109,7 +109,7 @@
   /* ---------- Sector check (Training) ----------
      app row { id, loc, day, date, st, by, start, end, bulk, pick, colli, fit, safe, full }  <->  Tasks (Origin SECTOR / LOG)
      bulk / pick = 'D14', 'D14-2' (sector + block of the floor plan) or '' (Tasks Bulk / Picking), colli = number or null (Colli), fit / safe = 'yes' / 'no' / null (SysFit / Safety),
-     full = true when the whole pallet went to picking (Full = 'yes')
+     full = true when the whole pallet went to picking (Full = 'yes'), note = free text from the task's [EDIT] (Note)
      date = shift date (a shift starts at 16:00), start/end = ms or null (old rows without times)
      Target and Time (125 tasks in 7 h) live in Settings: TrainingTarget, TrainingHours; Colli target (10 per location): TrainingColliTarget */
   function sectorOwned(r) { return (r.Origin === 'SECTOR' || r.Origin === 'LOG') && FIN[r.Status]; }
@@ -120,7 +120,8 @@
     var day = r.Day || (date ? DAYS[new Date(ms(date)).getDay()] : '');
     return { id: r.TaskID, loc: r.LocationID || ((r.RackID || 'D00') + '-000-00'), day: day, date: date,
       st: r.Status === 'PARTIAL' ? 'part' : r.Status === 'NOTDONE' ? 'no' : 'done', by: by, start: ms(r.Start), end: ms(r.End),
-      bulk: secCode(r.Bulk), pick: secCode(r.Picking), colli: colliNum(r.Colli), fit: yesNo(r.SysFit), safe: yesNo(r.Safety), full: yesNo(r.Full) === 'yes' };
+      bulk: secCode(r.Bulk), pick: secCode(r.Picking), colli: colliNum(r.Colli), fit: yesNo(r.SysFit), safe: yesNo(r.Safety), full: yesNo(r.Full) === 'yes',
+      note: r.Note != null ? String(r.Note).slice(0, 500) : '' };
   }
   function secCode(v) { var m = /^D?(\d{1,2})(?:-(\d{1,2}))?$/.exec(String(v == null ? '' : v).toUpperCase().replace(/\s+/g, '')); return m ? 'D' + (m[1].length < 2 ? '0' : '') + m[1] + (m[2] != null ? '-' + (+m[2]) : '') : ''; }
   function colliNum(v) { if (v == null || v === '') return null; var n = Math.round(Number(v)); return isFinite(n) && n >= 0 ? n : null; }
@@ -153,6 +154,7 @@
       o.SysFit = x.fit === 'yes' || x.fit === 'no' ? x.fit : null;
       o.Safety = x.safe === 'yes' || x.safe === 'no' ? x.safe : null;
       o.Full = x.full ? 'yes' : null;
+      o.Note = x.note ? String(x.note) : null;
       return o;
     });
     var out = { Tasks: all.filter(function (r) { return !sectorOwned(r); }).concat(mapped) };

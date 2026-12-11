@@ -322,8 +322,8 @@ input.invalid { border-color: var(--danger); }
 /* [Traveling] — the day replayed on the floor plan */
 .tr-sel { grid-template-columns: minmax(0, 1fr); }
 .tr-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-.tr-clock { font-family: var(--display); font-size: 46px; line-height: .85; color: var(--white); text-shadow: 0 0 12px rgba(0,255,65,.35); }
-.tr-now { font-size: 12px; color: var(--soft); text-align: right; overflow-wrap: anywhere; }
+.tr-clock { flex: none; font-family: var(--display); font-size: 46px; line-height: .85; color: var(--white); text-shadow: 0 0 12px rgba(0,255,65,.35); }
+.tr-now { min-width: 0; font-size: 12px; color: var(--soft); text-align: right; overflow-wrap: anywhere; }
 .tr-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--soft); }
 .tr-leg .grad { display: inline-block; width: 64px; height: 8px; margin: 0 6px; vertical-align: 0; background: linear-gradient(90deg, #0e5a2a, #00ff41, #ffd23f, #ff6a3d); }
 .tr-leg .dt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
@@ -355,11 +355,98 @@ input.invalid { border-color: var(--danger); }
   .dlg.pop .sw { font-size: clamp(50px, 16.5vw, 64px); }
 }
 
+/* ===== Drop-down lists in the matrix look (a phone draws <select> / <datalist> in its own theme) ===== */
+.mdd { position: relative; display: block; min-width: 0; }
+.mdd-b { display: flex; align-items: center; gap: 6px; width: 100%; height: 34px; padding: 0 8px; background: #010401; color: var(--white); border: 1px solid var(--line); border-radius: 0; font: 700 14px var(--mono); text-align: left; cursor: pointer; }
+.mdd.big .mdd-b { height: 46px; padding: 0 10px; font-size: 15px; }
+.mdd-b .mdd-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mdd-b > i { flex: none; font-style: normal; font-size: 10px; color: var(--accent); }
+.mdd-b .dD { color: var(--accent); font-weight: 400; }
+.mdd-b[aria-expanded="true"], .mdd-b:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: none; }
+.mdd-b:disabled { color: #3f8f57; border-color: var(--line-dim); cursor: default; }
+.mdd-b:disabled > i { color: #3f8f57; }
+.mdd-list { position: absolute; left: 0; top: calc(100% + 4px); z-index: 40; min-width: 100%; max-width: calc(100vw - 24px); max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; background: #010401; border: 1px solid var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.85); }
+.mdd-list.right { left: auto; right: 0; }
+.mdd-list.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 236px; padding: 6px; }
+.mdd-o { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; background: transparent; border: 0; border-bottom: 1px solid var(--line-dim); color: var(--text); font: 13px var(--mono); text-align: left; white-space: nowrap; cursor: pointer; }
+.mdd-o:last-child { border-bottom: 0; }
+.mdd-o[aria-selected="true"] { background: var(--hover); color: var(--white); }
+.mdd-o .bx { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--line); font: 700 12px/1 var(--mono); color: var(--bg); }
+.mdd-o[aria-selected="true"] .bx { background: var(--accent); border-color: var(--accent); }
+.mdd-o small { margin-left: auto; padding-left: 14px; color: var(--muted); font-size: 11px; }
+.mdd-list.grid .mdd-o { justify-content: center; min-height: 36px; padding: 0; border: 1px solid var(--line-dim); font-size: 12px; }
+.mdd-list.grid .mdd-o[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+@media (hover: hover) { .mdd-o:hover { background: var(--hover); color: var(--white); } .mdd-list.grid .mdd-o:hover { border-color: var(--accent); } }
+/* Bulk / Picking: rack · sector · [Other] */
+.xbox.sp.lfb { display: block; }
+.lf { display: grid; grid-template-columns: 52px 78px 64px 46px; align-items: center; gap: 6px; font-size: 12px; color: var(--soft); }
+.lf-h { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.lf .oth { width: 46px; height: 34px; min-height: 0; padding: 0; text-align: center; background: #010401; color: #ffd23f; border: 1px solid var(--line); border-radius: 0; font: 700 14px var(--mono); }
+.lf .oth:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.lf .oth:disabled { opacity: .4; }
+.lf-near { margin: 6px 0 0; font-size: 12px; color: #ffd23f; }
+.lf-near:empty { display: none; }
+.lf-route { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--line-dim); font-size: 12px; color: #8fe8a8; }
+.lf-route b { color: var(--white); }
+/* Analytics: [1] [2] next to the title */
+.mdl { display: grid; grid-template-columns: repeat(2, 46px); border: 1px solid var(--line); margin-right: auto; }
+.mdl button { min-height: 44px; padding: 0; background: transparent; border: 0; color: var(--soft); font: 700 15px var(--mono); cursor: pointer; }
+.mdl button + button { border-left: 1px solid var(--line); }
+.mdl button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.page-head.an-head { gap: 8px 10px; }
+.page-head.an-head h1 { font-size: clamp(32px, 9.5vw, 44px); }
+.m2box { margin-top: 12px; padding: 10px; border: 1px dashed var(--line); font-size: 12px; }
+.m2box .kv:last-child { border-bottom: 0; }
+.m2box .rt { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line-dim); }
+/* a finished task: details and [EDIT] */
+.recent li.click { cursor: pointer; }
+@media (hover: hover) { .recent li.click:hover { background: var(--hover); } }
+.td { display: grid; grid-template-columns: 96px minmax(0, 1fr); font-size: 13px; }
+.td > span { display: flex; align-items: center; min-height: 40px; padding: 6px 0; border-bottom: 1px solid var(--line-dim); }
+.td > span:nth-last-child(-n+2) { border-bottom: 0; }
+.td .k { color: var(--muted); }
+.td .v { color: var(--white); overflow-wrap: anywhere; }
+.td .v.nt { white-space: pre-line; }
+.td .yes { color: var(--accent); font-weight: 700; } .td .no { color: var(--danger); font-weight: 700; } .td .none { color: var(--muted); }
+.tedit { height: 40px; padding: 0 10px; background: transparent; border: 1px solid var(--accent); color: var(--accent); font: 700 13px var(--mono); cursor: pointer; }
+.tedit[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.dlg-head .hd-acts { display: flex; gap: 6px; flex: none; }
+.lock2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lock2 > div { border: 1px solid var(--line-dim); padding: 6px 8px; font-size: 12px; color: var(--muted); }
+.lock2 b { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: #8fe8a8; font-size: 14px; font-weight: 400; }
+.ecol { display: grid; grid-template-columns: 52px 70px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12px; color: var(--soft); }
+.ecol input { width: 70px; height: 36px; padding: 0 8px; background: #010401; color: var(--white); border: 1px solid var(--line); border-radius: 0; font: 14px var(--mono); }
+.ecol .seg button { min-height: 36px; font-size: 13px; }
+.eyn { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12px; color: var(--soft); }
+.eyn .sfrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.enote { display: block; width: 100%; min-height: 60px; padding: 8px; resize: vertical; background: #010401; color: var(--white); border: 1px solid var(--line); border-radius: 0; font: 13px/1.4 var(--mono); }
+.enote:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.dlg.task .stb { min-height: 48px; font-size: 12px; }
+.dlg.task .stb .sym { font-size: 24px; line-height: .8; }
+.dlg.task .stb[aria-pressed="true"] { background: var(--hover); box-shadow: inset 0 0 0 2px currentColor; }
+/* rack pop-up */
+.rk-h { display: flex; align-items: center; gap: 10px; }
+.mdd.rk { width: 86px; }
+.mdd.rk .mdd-b { height: 40px; }
+.rk-days { display: flex; flex-direction: column; gap: 5px; }
+.rk-days > div { display: grid; grid-template-columns: 80px minmax(0, 1fr) 40px; align-items: center; gap: 8px; font-size: 12px; }
+.rk-days .tk { display: block; height: 10px; background: #0b1f10; }
+.rk-days .tk i { display: block; height: 100%; }
+.rk-days b { text-align: right; color: var(--white); }
+/* charts: [Hour] [Day] [Timeline] + legend */
+.lc-y { transform-box: view-box; transform-origin: 0 176px; opacity: 0; transform: scaleY(.02); pointer-events: none; transition: opacity .35s ease, transform .55s cubic-bezier(.3,.7,.2,1); }
+.lc-box.y .lc-y { opacity: 1; transform: none; pointer-events: auto; transition-delay: .35s; }
+.lc-box.y .lc-h { opacity: 0; transform: scaleY(.02); transition-delay: 0s; pointer-events: none; }
+.lc-leg { display: none; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--white); }
+.lc-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.lc-leg i { display: inline-block; width: 16px; height: 3px; }
+.lc-leg small { color: var(--muted); font-size: 11px; }
+.lc-card:not(.y):not(.d) .lc-leg-h, .lc-card.y .lc-leg-y, .lc-card.d .lc-leg-d { display: flex; }
 /* ===== Line charts: [Po satu] / [Timeline] ===== */
 .lc-card { border-color: var(--accent); box-shadow: 0 0 18px rgba(0,255,65,.12); transition: border-color .5s ease, box-shadow .5s ease; }
 .lc-card.d { border-color: #ffd23f; box-shadow: 0 0 18px rgba(255,210,63,.14); }
 .lc-head { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); }
-.lc-head button { min-height: 44px; padding: 0 14px; background: transparent; border: 0; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: color .3s; }
+.lc-head button { min-height: 44px; padding: 0 10px; background: transparent; border: 0; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: color .3s; }
 .lc-head button b { font-weight: 400; letter-spacing: 0; }
 .lc-head button[aria-pressed="true"] { color: var(--accent); }
 .lc-head button.d[aria-pressed="true"] { color: #ffd23f; }
@@ -525,6 +612,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   .sw { font-size: 64px; }
   .kpis, .kpis.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .subtabs button { font-size: 13px; }
+  @media (max-width: 400px) { .subtabs button { font-size: 12px; padding: 4px 2px; letter-spacing: 0; overflow-wrap: anywhere; } }
   .status-top { grid-template-columns: 1fr; justify-items: center; }
   .status-top .legend { width: 100%; }
   .donut { width: min(200px, 60vw); }
@@ -536,7 +624,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
 @media (prefers-reduced-motion: reduce) {
   .cursor::after { animation: none; }
   .btn, .drop, .sec, .stb { transition: none; }
-  .lc-card, .lc-head button, .lc-h, .lc-d .ax, .lc-d .ln, .lc-d .pt { transition: none !important; }
+  .lc-card, .lc-head button, .lc-h, .lc-y, .lc-d .ax, .lc-d .ln, .lc-d .pt { transition: none !important; }
 }
 </style>
 </head>
@@ -641,7 +729,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   /* ---------- constants ---------- */
   const KEY = 'wskt_sector_v1';   // WSK Toolbox copy: own storage, mirrored to the master Excel
   const SECTORS = ['D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D51', 'D52', 'D53', 'D54', 'D60'];
-  const HEAD = ['Location', 'Day', 'Date', 'Note(reach)', 'Picker', 'Start', 'End', 'Duration', 'Bulk', 'Picking', 'Colli', 'Sys Fit', 'Safety', 'Full'];   // Excel columns
+  const HEAD = ['Location', 'Day', 'Date', 'Note(reach)', 'Picker', 'Start', 'End', 'Duration', 'Bulk', 'Picking', 'Colli', 'Sys Fit', 'Safety', 'Full', 'Note'];   // Excel columns
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];      // Day as written in Excel
   const ST = ['done', 'part', 'no'];                       // order in Analytics
   const POP_ST = ['part', 'no', 'done'];                   // order in the pop-up: [/] [X] [✓]
@@ -728,7 +816,17 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       c_colli: 'Colli per sector', colli_none: 'No Colli entered in this selection yet. Enter it in the task window.', k_colli: 'Colli total', k_colli_s: 'on {n} locations', k_colli_avg: '⌀ per location',
       k_colli_ok: 'On target', k_colli_ok_s: '≥ {t} colli · {p}', k_colli_low: 'Below target', k_colli_low_s: '< {t} colli · {p}', colli_missing: '{n} of {m} locations have no Colli and are left out.',
       col_loc: 'loc.', col_low: 'Below {t}', leg_ok: '⌀ {t} or more', leg_low: 'below {t}', colli_hint: 'Boxes per location, by the sector of the task. Dashed line = target {t}. Tap a sector for its tasks.', colli_tgt: 'Colli target per location', per_loc: '/loc.',
-      c_colli_hour: 'Colli per hour', tl_hint: 'Tasks per day, all statuses. Every day of the chosen week is shown; the chosen day is marked. Dashed = target {t}.', tl_aria: 'Tasks per day: {l}.', co_aria: 'Colli per day: {l}.'
+      c_colli_hour: 'Colli per hour', tl_hint: 'Tasks per day, all statuses. Every day of the chosen week is shown; the chosen day is marked. Dashed = target {t}.', tl_aria: 'Tasks per day: {l}.', co_aria: 'Colli per day: {l}.',
+      f_rack: 'Rack', f_sec: 'Sector', f_other: 'Other', other_near: '{a} is not on the floor plan · the map goes to {b}',
+      d_start: 'Start', d_route: 'Route', d_dur: 'Duration', d_note: 'Note', note_ph: 'Message…', ed_save: 'Save', ed_saved: 'Task saved.',
+      done_task: 'Finished task', editing: 'Editing', full_yes: 'yes · the pallet stayed at picking', full_no: 'no · pallet back to bulk',
+      m_aria: 'Counting', m1_t: '[1]: 1 task = 1', m2_t: '[2]: pallet back to bulk = 2 points, Full = 1, no bulk = 0',
+      m2_note: '[2] points: pallet back to bulk 2 · Full 1 · no bulk (empty D and sector) 0 — the time of a task without bulk comes off the shift for the real target.',
+      pts: 'points', tasks_w: 'tasks', k_pts: 'Points', m2_back: 'Pallet back to bulk · {n} × 2', m2_full: 'Full · {n} × 1', m2_nob: 'No bulk (empty D and sector) · {n} × 0 · {d}',
+      m2_real: 'Real target · {h} − {d}', m2_real_s: '÷ {p} per point', m2_none: 'No points in this choice: no task has a bulk location.',
+      v_hour: 'Hour', v_day: 'Day', leg_tl: 'per day', leg_more: '+{n} more days',
+      rk_avg_t: '⌀ time per task', rk_avg_c: '⌀ colli per location', rk_locs: 'Locations', rk_whole: '{s} · whole rack', rk_sec: '{s} · sector {b}',
+      rk_day_l: 'Locations per day', rk_day_c: 'Colli per day', rk_in: 'on {n} days', rk_ok: 'on target {t}', rk_low: 'below target {t}', col_date: 'Date', rk_sec_aria: 'Sector in the rack'
     },
     nl: {
       app: 'Sectorcontrole', language: 'Taal', name: 'Je naam', name_ph: 'Naam', name_err: 'Vul je naam in om te starten.',
@@ -796,7 +894,17 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       c_colli: 'Colli per sector', colli_none: 'Nog geen Colli ingevuld in deze selectie. Vul het in bij de taak.', k_colli: 'Colli totaal', k_colli_s: 'op {n} locaties', k_colli_avg: '⌀ per locatie',
       k_colli_ok: 'Op target', k_colli_ok_s: '≥ {t} colli · {p}', k_colli_low: 'Onder target', k_colli_low_s: '< {t} colli · {p}', colli_missing: '{n} van {m} locaties hebben geen Colli en tellen niet mee.',
       col_loc: 'loc.', col_low: 'Onder {t}', leg_ok: '⌀ {t} of meer', leg_low: 'onder {t}', colli_hint: 'Dozen per locatie, per sector van de taak. Stippellijn = target {t}. Tik op een sector voor de taken.', colli_tgt: 'Colli-target per locatie', per_loc: '/loc.',
-      c_colli_hour: 'Colli per uur', tl_hint: 'Taken per dag, alle statussen. Alle dagen van de gekozen week staan erin; de gekozen dag is gemarkeerd. Stippellijn = target {t}.', tl_aria: 'Taken per dag: {l}.', co_aria: 'Colli per dag: {l}.'
+      c_colli_hour: 'Colli per uur', tl_hint: 'Taken per dag, alle statussen. Alle dagen van de gekozen week staan erin; de gekozen dag is gemarkeerd. Stippellijn = target {t}.', tl_aria: 'Taken per dag: {l}.', co_aria: 'Colli per dag: {l}.',
+      f_rack: 'Rek', f_sec: 'Sector', f_other: 'Anders', other_near: '{a} staat niet op de plattegrond · de kaart gaat naar {b}',
+      d_start: 'Start', d_route: 'Route', d_dur: 'Duur', d_note: 'Notitie', note_ph: 'Bericht…', ed_save: 'Opslaan', ed_saved: 'Taak opgeslagen.',
+      done_task: 'Afgeronde taak', editing: 'Bewerken', full_yes: 'ja · de pallet bleef bij picking', full_no: 'nee · pallet terug naar bulk',
+      m_aria: 'Telling', m1_t: '[1]: 1 taak = 1', m2_t: '[2]: pallet terug naar bulk = 2 punten, Full = 1, geen bulk = 0',
+      m2_note: '[2] punten: pallet terug naar bulk 2 · Full 1 · geen bulk (D en sector leeg) 0 — de tijd van een taak zonder bulk gaat van de dienst af voor het echte target.',
+      pts: 'punten', tasks_w: 'taken', k_pts: 'Punten', m2_back: 'Pallet terug naar bulk · {n} × 2', m2_full: 'Full · {n} × 1', m2_nob: 'Geen bulk (D en sector leeg) · {n} × 0 · {d}',
+      m2_real: 'Echt target · {h} − {d}', m2_real_s: '÷ {p} per punt', m2_none: 'Geen punten in deze keuze: geen taak heeft een bulklocatie.',
+      v_hour: 'Uur', v_day: 'Dag', leg_tl: 'per dag', leg_more: '+{n} dagen meer',
+      rk_avg_t: '⌀ tijd per taak', rk_avg_c: '⌀ colli per locatie', rk_locs: 'Locaties', rk_whole: '{s} · hele rek', rk_sec: '{s} · sector {b}',
+      rk_day_l: 'Locaties per dag', rk_day_c: 'Colli per dag', rk_in: 'op {n} dagen', rk_ok: 'op target {t}', rk_low: 'onder target {t}', col_date: 'Datum', rk_sec_aria: 'Sector in het rek'
     },
     hr: {
       app: 'Provjera sektora', language: 'Jezik', name: 'Tvoje ime', name_ph: 'Ime', name_err: 'Upiši ime za početak.',
@@ -864,7 +972,17 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       c_colli: 'Colli po sektoru', colli_none: 'U ovom odabiru još nema upisanog Collija. Upiši ga u prozoru zadatka.', k_colli: 'Colli ukupno', k_colli_s: 'na {n} lokacija', k_colli_avg: '⌀ po lokaciji',
       k_colli_ok: 'Na targetu', k_colli_ok_s: '≥ {t} colli · {p}', k_colli_low: 'Ispod targeta', k_colli_low_s: '< {t} colli · {p}', colli_missing: '{n} od {m} lokacija nema upisan Colli i ne ulaze u račun.',
       col_loc: 'lok.', col_low: 'Ispod {t}', leg_ok: '⌀ {t} ili više', leg_low: 'ispod {t}', colli_hint: 'Kutije po lokaciji, po sektoru zadatka. Crtkana linija = target {t}. Dodirni sektor za njegove zadatke.', colli_tgt: 'Colli target po lokaciji', per_loc: '/lok.',
-      c_colli_hour: 'Colli po satu', tl_hint: 'Zadaci po danu, svi statusi. Uvijek su prikazani svi dani odabranog tjedna, a odabrani dan je istaknut. Crtkano = target {t}.', tl_aria: 'Zadaci po danu: {l}.', co_aria: 'Colli po danu: {l}.'
+      c_colli_hour: 'Colli po satu', tl_hint: 'Zadaci po danu, svi statusi. Uvijek su prikazani svi dani odabranog tjedna, a odabrani dan je istaknut. Crtkano = target {t}.', tl_aria: 'Zadaci po danu: {l}.', co_aria: 'Colli po danu: {l}.',
+      f_rack: 'Rack', f_sec: 'Sektor', f_other: 'Drugi', other_near: '{a} nije na tlocrtu · karta ide do {b}',
+      d_start: 'Start', d_route: 'Ruta', d_dur: 'Trajanje', d_note: 'Note', note_ph: 'Poruka…', ed_save: 'Spremi', ed_saved: 'Zadatak spremljen.',
+      done_task: 'Obavljen zadatak', editing: 'Uređivanje', full_yes: 'da · paleta ostala na pickingu', full_no: 'ne · paleta natrag na bulk',
+      m_aria: 'Brojanje', m1_t: '[1]: 1 zadatak = 1', m2_t: '[2]: paleta natrag na bulk = 2 boda, Full = 1, bez bulka = 0',
+      m2_note: '[2] bodovi: paleta natrag na bulk 2 · Full 1 · bez bulka (prazan D i sektor) 0 — vrijeme zadatka bez bulka oduzima se od smjene za realni target.',
+      pts: 'bodova', tasks_w: 'zadataka', k_pts: 'Bodovi', m2_back: 'Paleta natrag na bulk · {n} × 2', m2_full: 'Full · {n} × 1', m2_nob: 'Bez bulka (prazan D i sektor) · {n} × 0 · {d}',
+      m2_real: 'Realni target · {h} − {d}', m2_real_s: '÷ {p} po bodu', m2_none: 'U ovom odabiru nema bodova: nijedan zadatak nema bulk lokaciju.',
+      v_hour: 'Sat', v_day: 'Dan', leg_tl: 'po danu', leg_more: '+{n} dana više',
+      rk_avg_t: '⌀ vrijeme po zadatku', rk_avg_c: '⌀ colli po lokaciji', rk_locs: 'Lokacija', rk_whole: '{s} · cijeli rack', rk_sec: '{s} · sektor {b}',
+      rk_day_l: 'Lokacija po danu', rk_day_c: 'Colli po danu', rk_in: 'u {n} dana', rk_ok: 'na targetu {t}', rk_low: 'ispod targeta {t}', col_date: 'Datum', rk_sec_aria: 'Sektor u racku'
     }
   };
 
@@ -877,8 +995,10 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   let screen = window.WSKT_EMBED ? 'entry' : 'home';   // WSK Toolbox: signed in once, straight to the sectors
   let pending = null, mode = 'add', nameDraft = null;
   let pop = null, timerId = 0, dlgKind = '';
-  let anWeek = null, anDow = null;   // Analytics: week ('2026-W50') or '*' = all; weekday 0–6 (Mon–Sun) or '*' = all; null = automatic
-  let ui = { tab: 'ov', secSort: { k: 'name', d: 1 }, tblSort: { k: 'k', d: 1 }, coSort: { k: 'name', d: 1 }, trSpd: 60 };
+  let anWeeks = null, anDows = null;   // Analytics: weeks ['2026-W50', …] or '*' = all; weekdays [0–6] (Mon–Sun) or '*' = all; null = automatic
+  let ed = null;                        // a finished task being changed in its details pop-up
+  let MDD = {}, mddOpenId = null;       // matrix drop-down lists: id → { items(), pick(v), multi, grid, right }
+  let ui = { tab: 'ov', secSort: { k: 'name', d: 1 }, tblSort: { k: 'k', d: 1 }, coSort: { k: 'name', d: 1 }, trSpd: 60, model: '1' };
 
   /* ---------- helpers ---------- */
   const $ = id => document.getElementById(id);
@@ -911,6 +1031,16 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   const isPick = by => by !== 'System';
   const sectorOf = loc => String(loc).slice(0, 3);
   const pace = () => cfg.hrs * 3600 / cfg.tgt;                                       // seconds per task for the target
+  /* Analytics [1] [2]: [1] one task = 1; [2] every bulk location counts — pallet back to bulk = 2, Full = 1 (it stays at picking),
+     no bulk (empty D and sector) = 0, and the time of such a task comes off the shift for the real target (30 min → target of 6 h 30 min) */
+  const pts = r => (!r.bulk ? 0 : r.full ? 1 : 2);
+  const U = r => (ui.model === '2' ? pts(r) : 1);
+  const uSum = list => sum(list.map(U));
+  const noBulkTime = rs => sum(rs.filter(r => !r.bulk && isTimed(r)).map(dur));
+  function realTgt(c) {                                                                // c = shiftCalc() of one shift
+    if (ui.model === '2') return Math.max(1, Math.round(Math.max(0, cfg.hrs * 3600 - noBulkTime(c.rs)) / pace()));
+    return Math.max(1, Math.round(c.ACT / pace()));
+  }
 
   /* ---------- shifts: a shift (and a shift day) runs from 16:00 to 16:00 the next day ---------- */
   const isoOf = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
@@ -949,7 +1079,8 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       if (Array.isArray(d.rows)) rows = d.rows.filter(validRow).map(r => ({
         id: r.id || uid(), loc: r.loc, day: typeof r.day === 'string' ? r.day : '', date: typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : '',
         st: r.st, by: r.by, start: numOrNull(r.start), end: numOrNull(r.end),
-        bulk: secCodeOk(r.bulk), pick: secCodeOk(r.pick), colli: colliOf(r.colli), fit: ynOf(r.fit), safe: ynOf(r.safe), full: r.full === true
+        bulk: secCodeOk(r.bulk), pick: secCodeOk(r.pick), colli: colliOf(r.colli), fit: ynOf(r.fit), safe: ynOf(r.safe), full: r.full === true,
+        note: typeof r.note === 'string' ? r.note.slice(0, 500) : ''
       }));
       if (d.cfg && d.cfg.tgt > 0 && d.cfg.hrs > 0) cfg = { tgt: Math.round(d.cfg.tgt), hrs: +d.cfg.hrs, colli: d.cfg.colli > 0 ? Math.round(d.cfg.colli) : 10 };
       if (d.open && SECTORS.includes(d.open.sec) && typeof d.open.start === 'number' && Date.now() - d.open.start < 16 * H && d.open.start <= Date.now()) {
@@ -963,12 +1094,47 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       if (okSort(u.tblSort, TBL_COLS.map(c => c.k))) ui.tblSort = u.tblSort;
       if (okSort(u.coSort, ['name', 'avg', 'low'])) ui.coSort = u.coSort;
       if (TR_SPEEDS.includes(u.trSpd)) ui.trSpd = u.trSpd;
-      if (u.lcv && typeof u.lcv === 'object') ui.lcv = { tm: u.lcv.tm === 'd' ? 'd' : 'h', co: u.lcv.co === 'd' ? 'd' : 'h' };
+      if (u.model === '2') ui.model = '2';
+      const lv = v => (v === 'd' || v === 'y' ? v : 'h');
+      if (u.lcv && typeof u.lcv === 'object') ui.lcv = { tm: lv(u.lcv.tm), co: lv(u.lcv.co) };
     } catch (e) { /* first visit or blocked storage */ }
   }
   function store() {
     try { localStorage.setItem(KEY, JSON.stringify({ lang, name, rows, cfg, open, ui })); return true; }
     catch (e) { toast(t('err_store'), 'err'); return false; }
+  }
+
+  /* ---------- drop-down lists in the matrix look ----------
+     MDD[id] = { items: () => [{ v, l, s, on }], pick: v => …, multi, grid, right }; the button: mddBtn(id, label, o) */
+  function mddBtn(id, label, o) {
+    o = o || {};
+    return `<span class="mdd${o.cls ? ' ' + o.cls : ''}" data-mdd="${esc(id)}"><button type="button" class="mdd-b" data-act="mdd" data-id="${esc(id)}" aria-haspopup="listbox" aria-expanded="false"${o.aria ? ` aria-label="${esc(o.aria)}"` : ''}${o.disabled ? ' disabled' : ''}><span class="mdd-l">${label}</span><i aria-hidden="true">▾</i></button></span>`;
+  }
+  const mddBox = id => [...document.querySelectorAll('.mdd[data-mdd]')].find(x => x.dataset.mdd === id);
+  function mddClose() {
+    document.querySelectorAll('.mdd-list').forEach(x => x.remove());
+    document.querySelectorAll('.mdd-b[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    mddOpenId = null;
+  }
+  function mddShow(id) {
+    mddClose();
+    const box = mddBox(id), M = MDD[id];
+    if (!box || !M) return;
+    const items = M.items();
+    const html = items.map(x => `<button type="button" class="mdd-o" role="option" data-act="mddpick" data-id="${esc(id)}" data-v="${esc(x.v)}" aria-selected="${!!x.on}">${M.multi ? `<span class="bx" aria-hidden="true">${x.on ? '✓' : ''}</span>` : ''}${M.grid ? '' : '<span>'}${esc(x.l)}${M.grid ? '' : '</span>'}${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`).join('');
+    box.insertAdjacentHTML('beforeend', `<div class="mdd-list${M.grid ? ' grid' : ''}${M.right ? ' right' : ''}" role="listbox"${M.multi ? ' aria-multiselectable="true"' : ''}>${html}</div>`);
+    const b = box.querySelector('.mdd-b');
+    if (b) b.setAttribute('aria-expanded', 'true');
+    mddOpenId = id;
+    const on = box.querySelector('.mdd-o[aria-selected="true"]');
+    if (on && on.scrollIntoView && !M.multi) { const l = box.querySelector('.mdd-list'); if (l && l.scrollHeight > l.clientHeight) l.scrollTop = on.offsetTop - 40; }
+  }
+  function mddPick(id, v) {
+    const M = MDD[id];
+    if (!M) return;
+    if (!M.multi) mddClose();
+    M.pick(v);
+    if (M.multi) mddShow(id);                     // ticking several: the list stays open
   }
 
   /* ---------- toast + dialog ---------- */
@@ -992,7 +1158,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   function closeDlg() { if (dlg.open) dlg.close(); }
   dlg.addEventListener('click', e => { if (e.target === dlg && dlgKind !== 'pop') closeDlg(); });     // tap on the dark background (not for a running task)
   dlg.addEventListener('cancel', e => { if (dlgKind === 'pop') e.preventDefault(); });              // Esc does not cancel a running task
-  dlg.addEventListener('close', () => { pop = null; dlgKind = ''; clearInterval(timerId); pmStop(); pmRoute = null; });
+  dlg.addEventListener('close', () => { pop = null; ed = null; dlgKind = ''; clearInterval(timerId); pmStop(); pmRoute = null; mddOpenId = null; });
 
   /* ---------- screens ---------- */
   function render() {
@@ -1075,7 +1241,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     if (pending && pending.rows) {
       const n = pending.rows.length;
       rows = mode === 'replace' ? pending.rows : rows.concat(pending.rows);
-      anWeek = anDow = null;
+      anWeeks = anDows = null;
       toast(t('loaded', { n }));
     }
     pending = null;
@@ -1122,7 +1288,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       ${legendHTML()}
       <section class="card" style="margin-top:18px"><h2>${esc(t('recent'))} <span class="cnt">${tr.length}</span></h2>
         ${recent.length
-          ? `<ul class="recent">${recent.map(r => `<li><span class="loc-tag">${esc(r.loc)}</span>${stPill(r.st)}${byHTML(r.by)}<span class="dur">${isTimed(r) ? mmss(dur(r)) : ''}</span><button type="button" class="btn btn-xs btn-danger" data-act="del" data-id="${esc(r.id)}" aria-label="${esc(t('delete'))}" title="${esc(t('delete'))}">✕</button></li>`).join('')}</ul>
+          ? `<ul class="recent">${recent.map(r => `<li class="click" data-act="task" data-id="${esc(r.id)}" role="button" tabindex="0"><span class="loc-tag">${esc(r.loc)}</span>${stPill(r.st)}${byHTML(r.by)}<span class="dur">${isTimed(r) ? mmss(dur(r)) : ''}</span><button type="button" class="btn btn-xs btn-danger" data-act="del" data-id="${esc(r.id)}" aria-label="${esc(t('delete'))}" title="${esc(t('delete'))}">✕</button></li>`).join('')}</ul>
              ${tr.length > 6 ? `<button type="button" class="link more" data-act="go" data-to="an">${esc(t('more_in_an', { n: tr.length - 6 }))}</button>` : ''}`
           : `<p class="empty">${esc(t('recent_empty'))}</p>`}
       </section>`;
@@ -1135,17 +1301,13 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   function openPop(o, resumed) {
     pop = { sec: o.sec, by: o.by === 'Picker' ? 'Picker' : 'System', start: o.start || Date.now(),
       bulk: secDigits(o.bulk), pick: secDigits(o.pick), bulkB: blkDigits(o.bulkB), pickB: blkDigits(o.pickB), colli: colliOf(o.colli), fit: ynOf(o.fit), safe: ynOf(o.safe), full: o.full === true };
-    ['bulk', 'pick'].forEach(k => { if (pop[k + 'B'] !== '' && !blocksOf(pop[k]).includes(+pop[k + 'B'])) pop[k + 'B'] = ''; });
     keepOpen();
     const sec = pop.sec, sd = shiftDateOf(pop.start);
-    const dIn = (id, k, label) => `<span class="fld"><label for="${id}">${esc(label)}<span class="dpre"><b aria-hidden="true">D</b><input type="text" id="${id}" data-k="${k}" list="secList" inputmode="numeric" maxlength="2" placeholder="--" autocomplete="off" value="${esc(pop[k])}" aria-label="${esc(label)} D"><i aria-hidden="true">▾</i></span></label>` +
-      `<select id="${id}B" class="blk" data-k="${k}B" aria-label="${esc(label)} · ${esc(t('blk'))}"${blocksOf(pop[k]).length ? '' : ' disabled'}>${blkOptions(pop[k], pop[k + 'B'])}</select></span>`;
     const yn = (k, cls) => `<div class="yn ${cls}" role="group" aria-label="${esc(t('f_' + k))}">${['yes', 'no'].map(v => `<button type="button" data-act="yn" data-k="${k}" data-v="${v}" aria-pressed="${pop[k] === v}"><i aria-hidden="true">${pop[k] === v ? (v === 'yes' ? '✓' : '✕') : ''}</i>${esc(t(v))}</button>`).join('')}</div>`;
     openDlg(`<div class="dlg-head"><div><h2>${esc(sec)}</h2><span class="hint">${esc(sec)}-000-00 · ${esc(dayLabel(dayOfIso(sd)))}</span></div>
         <button type="button" class="btn btn-sm btn-danger" data-act="popcancel" aria-label="${esc(t('pop_cancel'))}" title="${esc(t('pop_cancel'))}">✕</button></div>
       <div class="dlg-body">
-        <div class="xbox sp">${dIn('pBulk', 'bulk', 'Bulk')}${dIn('pPick', 'pick', 'Picking')}
-          <datalist id="secList">${SECTORS.map(s => `<option value="${s.slice(1)}"></option>`).join('')}</datalist></div>
+        <div class="xbox sp lfb" id="pLoc">${locFields(pop, 'p')}</div>
         <div><div class="pmap" id="pmap"><div id="pmBox"></div><div class="sw" id="sw" role="timer" aria-live="off">00:00:00</div></div>
           <p class="sw-start">${esc(t('pop_start'))}: <b>${esc(stampUI(pop.start))}</b><span id="pDist"></span></p></div>
         <div><span class="lbl">${esc(t('assigned'))}</span>
@@ -1173,6 +1335,114 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   const blkDigits = v => { const s = String(v == null ? '' : v).replace(/\D/g, '').slice(0, 2); return s === '' ? '' : String(+s); };
   const secBlk = (d, b) => (d ? secCode(d) + (b !== '' && b != null ? '-' + b : '') : '');     // '14', '2' → D14-2
 
+  /* ----- Bulk / Picking: rack (D14) · sector of the floor plan (2) · [Other] for a sector the plan does not have yet (D11-4) -----
+     o = pop (tgt 'p') or ed (tgt 'e'); o.bulk / o.pick = rack digits ('14'), o.bulkB / o.pickB = sector digits ('2') or ''.
+     [Other] is saved as typed (D11-4); the map and the route go to the nearest sector that exists (D11-3). */
+  const nearBlk = (list, b) => list.reduce((a, g) => (Math.abs(g - b) < Math.abs(a - b) ? g : a), list[0]);
+  const locObj = tgt => (tgt === 'e' ? ed : pop);
+  function nearText(o) {
+    return ['bulk', 'pick'].map(k => {
+      const d = o[k], b = o[k + 'B'], list = blocksOf(d);
+      if (!d || b === '' || !list.length || list.includes(+b)) return '';
+      return t('other_near', { a: secCode(d) + '-' + b, b: secCode(d) + '-' + nearBlk(list, +b) });
+    }).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
+  }
+  function locFields(o, tgt) {
+    const row = (k, label) => {
+      const d = o[k], b = o[k + 'B'], list = blocksOf(d), inList = b !== '' && list.includes(+b);
+      MDD[tgt + k + 'R'] = { grid: true, items: () => [{ v: '', l: '–', on: !o[k] }].concat(SECTORS.map(x => ({ v: x.slice(1), l: x, on: o[k] === x.slice(1) }))),
+        pick: v => { o[k] = secDigits(v); o[k + 'B'] = ''; locChanged(tgt); } };
+      MDD[tgt + k + 'S'] = { items: () => [{ v: '', l: '–', on: o[k + 'B'] === '' }].concat(blocksOf(o[k]).map(g => ({ v: String(g), l: String(g), on: o[k + 'B'] === String(g) }))),
+        pick: v => { o[k + 'B'] = blkDigits(v); locChanged(tgt); } };
+      return `<span>${esc(label)}</span>`
+        + mddBtn(tgt + k + 'R', d ? `<b class="dD">D</b>${esc(secCode(d).slice(1))}` : '–', { aria: label + ' · ' + t('f_rack') })
+        + mddBtn(tgt + k + 'S', inList ? esc(b) : '–', { aria: label + ' · ' + t('f_sec'), disabled: !d || !list.length })
+        + `<input type="text" class="oth" id="${tgt}${k}O" data-t="${tgt}" data-k="${k}" inputmode="numeric" maxlength="2" placeholder="–" autocomplete="off" value="${b !== '' && !inList ? esc(b) : ''}" aria-label="${esc(label)} · ${esc(t('f_other'))}"${d ? '' : ' disabled'}>`;
+    };
+    return `<div class="lf"><span></span><span class="lf-h">${esc(t('f_rack'))}</span><span class="lf-h">${esc(t('f_sec'))}</span><span class="lf-h">${esc(t('f_other'))}</span>${row('bulk', 'Bulk')}${row('pick', 'Picking')}</div>`
+      + `<p class="lf-near" id="${tgt}Near">${esc(nearText(o))}</p>`
+      + (tgt === 'e' ? `<p class="lf-route" id="eRoute">${routeHTML(o)}</p>` : '');
+  }
+  function locChanged(tgt) {                        // a rack or a sector was picked: the fields again, then the map or the route
+    const o = locObj(tgt), box = $(tgt === 'e' ? 'eLoc' : 'pLoc');
+    if (!o || !box) return;
+    box.innerHTML = locFields(o, tgt);
+    if (tgt === 'p') { keepOpen(); pmDraw(); }
+  }
+  function othInput(el) {                           // [Other]: typed, so the field keeps its focus; only the labels follow
+    const tgt = el.dataset.t, k = el.dataset.k, o = locObj(tgt);
+    if (!o) return;
+    const v = String(el.value).replace(/\D/g, '').slice(0, 2);
+    if (el.value !== v) el.value = v;
+    const list = blocksOf(o[k]), cur = o[k + 'B'];
+    if (v !== '') o[k + 'B'] = String(+v);
+    else if (cur !== '' && !list.includes(+cur)) o[k + 'B'] = '';
+    const b = o[k + 'B'], box = mddBox(tgt + k + 'S'), lab = box && box.querySelector('.mdd-l');
+    if (lab) lab.textContent = b !== '' && list.includes(+b) ? b : '–';
+    const nr = $(tgt + 'Near');
+    if (nr) nr.textContent = nearText(o);
+    if (tgt === 'p') { keepOpen(); pmDraw(); } else routeUpd();
+  }
+  const routeTxt = (b, p, full) => (!b && !p ? '—' : full ? `${b || '—'} → ${p || '—'}` : `${b || '—'} → ${p || '—'} → ${b || '—'}`);
+  const routeHTML = o => `${esc(t('d_route'))}: <b>${esc(routeTxt(secBlk(o.bulk, o.bulkB), secBlk(o.pick, o.pickB), o.full))}</b>`;
+  function routeUpd() { const el = $('eRoute'); if (el && ed) el.innerHTML = routeHTML(ed); }
+
+  /* ----- a finished task: details, and [EDIT] for everything except its date, time and duration ----- */
+  const splitSec = v => { const m = /^D(\d{2})(?:-(\d{1,2}))?$/.exec(v || ''); return m ? [m[1], m[2] != null ? String(+m[2]) : ''] : ['', '']; };
+  const ddmm = r => (r.date ? r.date.slice(8, 10) + '-' + r.date.slice(5, 7) : r.start != null ? (d => p2(d.getDate()) + '-' + p2(d.getMonth() + 1))(new Date(r.start)) : dayLabel(r.day));
+  function taskDlg(id, edit) {
+    const r = rows.find(x => x.id === id);
+    if (!r) { closeDlg(); return; }
+    const sec = sectorOf(r.loc);
+    if (edit && !(ed && ed.id === id)) {
+      const [b, bb] = splitSec(r.bulk), [p, pb] = splitSec(r.pick);
+      ed = { id, bulk: b, bulkB: bb, pick: p, pickB: pb, colli: r.colli, by: r.by, fit: r.fit, safe: r.safe, full: !!r.full, st: r.st, note: r.note || '' };
+    }
+    if (!edit) ed = null;
+    const lock = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+    const yn = v => (v === 'yes' ? `<b class="yes">✓ ${esc(t('yes'))}</b>` : v === 'no' ? `<b class="no">✕ ${esc(t('no'))}</b>` : '<span class="none">—</span>');
+    const head = `<div class="dlg-head"><div><h2>${esc(sec)}</h2><span class="hint">${esc(edit ? t('editing') : t('done_task') + ' · ' + SYM[r.st] + ' ' + stName(r.st))}</span></div>
+      <div class="hd-acts"><button type="button" class="tedit" data-act="tedit" data-id="${esc(id)}" aria-pressed="${!!edit}">[EDIT]</button><button type="button" class="btn btn-sm" data-close aria-label="${esc(t('close'))}">✕</button></div></div>`;
+    if (!edit) {
+      const row = (k, v, cls) => `<span class="k">${esc(k)}</span><span class="v${cls ? ' ' + cls : ''}">${v}</span>`;
+      openDlg(head + `<div class="dlg-body"><div class="td">
+          ${row(t('d_start'), esc(ddmm(r)))}
+          ${row(t('d_route'), `<b>${esc(routeTxt(r.bulk, r.pick, r.full))}</b>`)}
+          ${row(t('d_dur'), isTimed(r) ? clk(dur(r)) : '—')}
+          ${row('Colli', r.colli != null ? r.colli : '—')}
+          ${row(t('assigned'), esc(r.by))}
+          ${row('Sys Fit', yn(r.fit))}
+          ${row('Safety', yn(r.safe))}
+          ${row('Full', r.full ? `<b class="yes">✓ ${esc(t('full_yes'))}</b>` : `<span class="none">✕ ${esc(t('full_no'))}</span>`)}
+          ${row(t('status'), `<b style="color:${COL[r.st]}">${SYM[r.st]} ${esc(stName(r.st))}</b>`)}
+          ${row(t('d_note'), r.note ? esc(r.note) : '<span class="none">—</span>', 'nt')}
+        </div></div>
+        <div class="dlg-foot"><button type="button" class="btn" data-close>${esc(t('close'))}</button></div>`, true, 'task');
+      return;
+    }
+    const e = ed;
+    const ynB = k => `<div class="yn" role="group" aria-label="${esc(t('f_' + k))}">${['yes', 'no'].map(v => `<button type="button" data-act="eyn" data-k="${k}" data-v="${v}" aria-pressed="${e[k] === v}"><i aria-hidden="true">${e[k] === v ? (v === 'yes' ? '✓' : '✕') : ''}</i>${esc(t(v))}</button>`).join('')}</div>`;
+    openDlg(head + `<div class="dlg-body">
+        <div class="lock2"><div>${esc(t('d_start'))}<b>${lock}${esc(ddmm(r))}${isTimed(r) ? ' · ' + hhmm(r.start) : ''}</b></div><div>${esc(t('d_dur'))}<b>${lock}${isTimed(r) ? clk(dur(r)) : '—'}</b></div></div>
+        <div class="xbox sp lfb" id="eLoc">${locFields(e, 'e')}</div>
+        <div class="ecol"><label for="eColli">Colli</label><input type="number" id="eColli" inputmode="numeric" min="0" max="9999" step="1" placeholder="0" value="${e.colli == null ? '' : e.colli}">
+          <div class="seg" role="radiogroup" aria-label="${esc(t('assigned'))}">${['System', 'Picker'].map(b => `<button type="button" role="radio" data-act="eby" data-v="${b}" aria-checked="${b === 'System' ? e.by === 'System' : e.by !== 'System'}">${b}</button>`).join('')}</div></div>
+        <div class="eyn"><span>Sys Fit</span>${ynB('fit')}<span>Safety</span><div class="sfrow">${ynB('safe')}<button type="button" class="fullb" data-act="efull" aria-pressed="${e.full}" title="${esc(t('full_t'))}"><i aria-hidden="true">${e.full ? '✓' : ''}</i>Full</button></div></div>
+        <div class="stbtns">${POP_ST.map(st => `<button type="button" class="stb ${st}" data-act="est" data-v="${st}" aria-pressed="${e.st === st}"><span class="sym">${SYM[st]}</span><span>${esc(stName(st))}</span></button>`).join('')}</div>
+        <div><label class="lbl" for="eNote">${esc(t('d_note'))}</label><textarea id="eNote" class="enote" rows="2" maxlength="500" placeholder="${esc(t('note_ph'))}">${esc(e.note)}</textarea></div>
+      </div>
+      <div class="dlg-foot"><button type="button" class="btn" data-act="tedit" data-id="${esc(id)}">${esc(t('cancel'))}</button><button type="button" class="btn btn-primary" data-act="esave">[ ${esc(t('ed_save'))} ]</button></div>`, true, 'task');
+  }
+  function taskSave() {
+    const e = ed, r = e && rows.find(x => x.id === e.id);
+    if (!r) return;
+    Object.assign(r, { bulk: secBlk(e.bulk, e.bulkB), pick: secBlk(e.pick, e.pickB), colli: e.colli, by: e.by, fit: e.fit, safe: e.safe, full: !!e.full, st: e.st, note: String(e.note || '').trim().slice(0, 500) });
+    store();
+    rerender();
+    taskDlg(r.id, false);
+    toast(t('ed_saved'));
+  }
+
   /* ----- warehouse map behind the stopwatch (floor plan shared with WSK · Heat map / Forklift routes) -----
      The dot drives bulk → picking → bulk in exactly the target time per task (Time / Target, e.g. 7 h / 125 = 3:22).
      After that time it shuttles fast between the two until a status ends the task. */
@@ -1180,22 +1450,15 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   const PM_FAST = 2.6;                                                           // seconds for one round trip after the target time
   let pmRaf = 0, pmRoute = null, pmLast = 0;
   function blocksOf(d) { const a = PLAN && d ? PLAN.A[secCode(d)] : null; return a ? Object.keys(a.blocks).map(Number).sort((x, y) => x - y) : []; }
-  function blkOptions(d, b) {
-    return '<option value="">–</option>' + blocksOf(d).map(g => `<option value="${g}"${String(g) === b ? ' selected' : ''}>-${g}</option>`).join('');
-  }
-  function fillBlk(k) {                                                          // k = 'bulk' | 'pick': the block list follows the typed sector
-    const el = $(k === 'bulk' ? 'pBulkB' : 'pPickB');
-    if (!el || !pop) return;
-    const list = blocksOf(pop[k]), kb = k + 'B';
-    if (pop[kb] !== '' && !list.includes(+pop[kb])) pop[kb] = '';
-    el.innerHTML = blkOptions(pop[k], pop[kb]);
-    el.disabled = !list.length;
-  }
+
+
+
+
   function pmSpot(d, b) {                                                        // where sector d + block b is on the map (no block: the middle of the aisle)
     const a = PLAN && d ? PLAN.A[secCode(d)] : null;
     if (!a) return null;
     const gs = Object.keys(a.blocks).map(Number).sort((x, y) => x - y);
-    const g = b !== '' && gs.includes(+b) ? +b : gs[Math.floor((gs.length - 1) / 2)];
+    const g = b !== '' && b != null && gs.length ? nearBlk(gs, +b) : gs[Math.floor((gs.length - 1) / 2)];   // a sector the plan lacks (D11-4): the nearest one
     const all = WSKPlan.posList(a, g).all;
     return { xy: a.at(all.length ? all[Math.floor(all.length / 2)] : 0), id: a.id, g: g, name: b !== '' ? a.id + '-' + g : a.id };
   }
@@ -1262,20 +1525,11 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     store();
   }
   function popInput(el) {
-    if (!pop) return;
-    if (el.id === 'pBulk' || el.id === 'pPick') {
-      const d = secDigits(el.value);
-      if (el.value !== d) el.value = d;
-      const changed = pop[el.dataset.k] !== d;
-      pop[el.dataset.k] = d;
-      if (changed) { fillBlk(el.dataset.k); pmDraw(); }
-    } else if (el.id === 'pBulkB' || el.id === 'pPickB') {
-      pop[el.dataset.k] = blkDigits(el.value);
-      pmDraw();
-    } else if (el.id === 'pColli') pop.colli = colliOf(el.value);
-    else return;
+    if (!pop || el.id !== 'pColli') return;
+    pop.colli = colliOf(el.value);
     keepOpen();
   }
+
   function tick() { const el = $('sw'); if (el && pop) el.textContent = clk((Date.now() - pop.start) / 1000); }
   function cancelPop() {
     open = null; store();
@@ -1287,7 +1541,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     const p = pop, end = Date.now();
     const sd = shiftDateOf(p.start);
     const r = { id: uid(), loc: p.sec + '-000-00', day: dayOfIso(sd), date: sd, st, by: p.by, start: p.start, end: Math.max(end, p.start),
-      bulk: secBlk(p.bulk, p.bulkB), pick: secBlk(p.pick, p.pickB), colli: p.colli, fit: p.fit, safe: p.safe, full: !!p.full };
+      bulk: secBlk(p.bulk, p.bulkB), pick: secBlk(p.pick, p.pickB), colli: p.colli, fit: p.fit, safe: p.safe, full: !!p.full, note: '' };
     rows.push(r);
     open = null;
     store();
@@ -1312,7 +1566,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       <div class="dlg-foot"><button type="button" class="btn" data-close>${esc(t('cancel'))}</button><button type="button" class="btn btn-danger" data-act="resetok">${esc(t('reset_ok'))}</button></div>`, true);
   }
   function doReset() {
-    rows = []; anWeek = anDow = null;
+    rows = []; anWeeks = anDows = null;
     store(); closeDlg(); rerender();
     toast(t('reset_done'));
   }
@@ -1421,54 +1675,95 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   }
   function selName(D) {
     if (D.sel.length === 1) return keyLabel(D.sel[0]);
-    return (anWeek === '*' ? t('all_weeks') : weekLabel(anWeek)) + (anDow === '*' ? '' : ' · ' + dayLabel(DAYS[anDow]));
+    return weeksLab(D) + (anDows === '*' ? '' : ' · ' + daysLab());
   }
+  const selSig = () => JSON.stringify([anWeeks, anDows]);
+  function weeksLab(D) {
+    if (anWeeks === '*') return t('all_weeks');
+    const ws = D.weeks.filter(w => anWeeks.includes(w)).reverse();
+    return ws.length === 1 ? weekLabel(ws[0]) : t('f_week') + ' ' + ws.map(w => (w === '~' ? '—' : String(+w.slice(6)))).join(', ');
+  }
+  const daysLab = () => (anDows === '*' ? t('all_opt') : anDows.slice().sort((a, b) => a - b).map(dsh).join(', '));
+
   function anCtx() {
     const keys = [...new Set(rows.map(keyOf))].sort(keyCmp);
     const weeks = [...new Set(keys.map(weekOfKey))].sort((a, b) => (a === '~') - (b === '~') || (a < b ? 1 : a > b ? -1 : 0));   // newest first
-    if (keys.length < 2) { anWeek = '*'; anDow = '*'; }
-    else if (anWeek == null || (anWeek !== '*' && !weeks.includes(anWeek))) {       // automatic: this shift, else the last day with entries
-      const k = keys.includes(curShift()) ? curShift() : keys[keys.length - 1];
-      anWeek = weekOfKey(k); anDow = dowOfKey(k);
+    if (keys.length < 2) { anWeeks = '*'; anDows = '*'; }
+    else {
+      if (Array.isArray(anWeeks)) { anWeeks = anWeeks.filter(w => weeks.includes(w)); if (!anWeeks.length) anWeeks = null; }
+      if (anWeeks == null) {                         // automatic: this shift, else the last day with entries
+        const k = keys.includes(curShift()) ? curShift() : keys[keys.length - 1];
+        anWeeks = [weekOfKey(k)]; anDows = dowOfKey(k) === '*' ? '*' : [dowOfKey(k)];
+      }
     }
-    const inWeek = keys.filter(k => anWeek === '*' || weekOfKey(k) === anWeek);
+    const inWeek = keys.filter(k => anWeeks === '*' || anWeeks.includes(weekOfKey(k)));
     const dows = [...new Set(inWeek.map(dowOfKey))].filter(i => i !== '*').sort((a, b) => a - b);
-    if (anDow !== '*' && !dows.includes(anDow)) anDow = '*';
-    const sel = inWeek.filter(k => anDow === '*' || dowOfKey(k) === anDow);
+    if (Array.isArray(anDows)) { anDows = anDows.filter(i => dows.includes(i)); if (!anDows.length) anDows = '*'; }
+    if (anDows == null) anDows = '*';
+    const sel = inWeek.filter(k => anDows === '*' || anDows.includes(dowOfKey(k)));
     const all = rows.filter(r => sel.includes(keyOf(r)));
     const ot = all.filter(isOT);
     const list = all.filter(r => !isOT(r));
     const c = s => list.filter(r => r.st === s).length;
-    return { keys, weeks, inWeek, dows, sel, list, ot, n: list.length, nd: sel.length, c, P: list.filter(r => isPick(r.by)).length };
+    const cu = s => uSum(list.filter(r => r.st === s));
+    return { keys, weeks, inWeek, dows, sel, list, ot, n: list.length, u: uSum(list), nd: sel.length, c, cu, P: list.filter(r => isPick(r.by)).length };
   }
+
   function renderAn() {
     trStop();
-    const head = `<div class="page-head"><h1 class="display">${esc(t('an_title'))}</h1><button type="button" class="btn btn-sm" data-act="go" data-to="entry">${esc(t('back'))}</button></div>`;
+    mddClose();
+    const mdl = `<div class="mdl" role="group" aria-label="${esc(t('m_aria'))}">${['1', '2'].map(k => `<button type="button" data-act="model" data-v="${k}" aria-pressed="${ui.model === k}" title="${esc(t('m' + k + '_t'))}">[${k}]</button>`).join('')}</div>`;
+    const head = `<div class="page-head an-head"><h1 class="display">${esc(t('an_title'))}</h1>${mdl}<button type="button" class="btn btn-sm" data-act="go" data-to="entry">${esc(t('back'))}</button></div>`;
     if (!rows.length) { $('main').innerHTML = head + empty(t('an_empty')); return; }
     const D = anCtx();
     if (!AN_TABS.includes(ui.tab)) ui.tab = 'ov';
     const chips = D.keys.length > 1 && ui.tab !== 'wf' ? selHTML(D) : '';
     const tabs = `<div class="subtabs" role="tablist">${AN_TABS.map(k => `<button type="button" role="tab" data-act="tab" data-v="${k}" aria-selected="${ui.tab === k}">[${esc(t('tab_' + k))}]</button>`).join('')}</div>`;
+    const mNote = ui.model === '2' ? `<p class="note">${esc(t('m2_note'))}</p>` : '';
     const otNote = D.ot.length && ui.tab !== 'wf' ? `<p class="note">${esc(t('ot_excluded', { n: D.ot.length, d: hmin(sum(D.sel.map(k => otOf(k).s))) }))}</p>` : '';
     const body = ({ ov: anOverview, tm: anTime, sc: anSectors, co: anColli, wf: anWorkflow, pe: anPersonal, rw: anReal, tr: anTravel })[ui.tab](D);
-    $('main').innerHTML = head + chips + tabs + otNote + body;
+    $('main').innerHTML = head + chips + tabs + mNote + otNote + body;
     lcMount();
     if (ui.tab === 'tr') trMount();
   }
 
+
   /* week + day of the week: two drop-down lists, both start with [All] */
   function selHTML(D) {
     const years = new Set(D.weeks.filter(w => w !== '~').map(w => w.slice(0, 4))).size > 1;
-    const wOpt = [['*', t('all_opt')]].concat(D.weeks.map(w => [w, weekLabel(w, years)]));
-    const dOpt = [['*', t('all_opt')]].concat(D.dows.map(i => {
+    const wAll = anWeeks === '*', dAll = anDows === '*';
+    MDD.anW = { multi: true, items: () => [{ v: '*', l: t('all_opt'), on: wAll }].concat(D.weeks.map(w => ({ v: w, l: weekLabel(w, years), s: weekRange(w, D.keys), on: wAll || anWeeks.includes(w) }))),
+      pick: v => pickWeek(v, D.weeks) };
+    MDD.anD = { multi: true, right: true, items: () => [{ v: '*', l: t('all_opt'), on: dAll }].concat(D.dows.map(i => {
       const ks = D.inWeek.filter(k => dowOfKey(k) === i);
-      return [String(i), anWeek !== '*' && ks.length === 1 ? keyLabel(ks[0]) : dayLabel(DAYS[i]) + ' (' + ks.length + ')'];
-    }));
-    const sel = (id, label, opts, cur) => `<label class="an-f"><span class="lbl">${esc(label)}</span><span class="an-s"><select id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(cur) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select><i aria-hidden="true">▾</i></span></label>`;
-    const days = D.inWeek.filter(k => !k.startsWith('~')).length;
-    const info = anWeek === '*' ? t('sel_all', { w: D.weeks.length, d: D.inWeek.length }) : [weekRange(anWeek, D.keys), t('sel_days', { d: days })].filter(Boolean).join(' · ');
-    return `<div class="an-sel">${sel('anWeek', t('f_week'), wOpt, anWeek)}${sel('anDow', t('f_dow'), dOpt, anDow)}<p class="an-info">${esc(info)}</p></div>`;
+      return { v: String(i), l: dayLabel(DAYS[i]), s: ks.length === 1 && !ks[0].startsWith('~') ? keyLabel(ks[0]).split(' ')[1] : '(' + ks.length + ')', on: dAll || anDows.includes(i) };
+    })), pick: v => pickDow(v, D.dows) };
+    const wLab = wAll ? t('all_opt') : D.weeks.filter(w => anWeeks.includes(w)).reverse().map(w => (w === '~' ? '—' : String(+w.slice(6)))).join(', ');
+    const f = (id, label, lab) => `<div class="an-f"><span class="lbl">${esc(label)}</span>${mddBtn(id, esc(lab), { cls: 'big', aria: label })}</div>`;
+    const days = D.sel.filter(k => !k.startsWith('~')).length;
+    const info = wAll ? t('sel_all', { w: D.weeks.length, d: D.inWeek.length }) : [anWeeks.length === 1 ? weekRange(anWeeks[0], D.keys) : '', t('sel_days', { d: days })].filter(Boolean).join(' · ');
+    return `<div class="an-sel">${f('anW', t('f_week'), wLab)}${f('anD', t('f_dow'), daysLab())}<p class="an-info">${esc(info)}</p></div>`;
   }
+  /* ticks in the lists: [All] = every one; the last one ticked stays ticked */
+  function pickWeek(v, weeks) {
+    if (v === '*') anWeeks = '*';
+    else {
+      const cur = anWeeks === '*' ? weeks.slice() : anWeeks.slice(), i = cur.indexOf(v);
+      if (i >= 0) { if (cur.length === 1) return; cur.splice(i, 1); } else cur.push(v);
+      anWeeks = cur.length === weeks.length ? '*' : cur;
+    }
+    renderAn();
+  }
+  function pickDow(v, dows) {
+    if (v === '*') anDows = '*';
+    else {
+      const n = +v, cur = anDows === '*' ? dows.slice() : anDows.slice(), i = cur.indexOf(n);
+      if (i >= 0) { if (cur.length === 1) return; cur.splice(i, 1); } else cur.push(n);
+      anDows = cur.length === dows.length ? '*' : cur;
+    }
+    renderAn();
+  }
+
 
   /* [Colli] — boxes per location against the colli target, per sector (the sector of the task) */
   function anColli(D) {
@@ -1493,25 +1788,26 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     const tl = `<span class="ctl" style="left:${at(T)}"></span>`;
     const bars = `<div class="bars cbars">
       <div class="bar-row cb-head"><span></span><span class="cb-scale"><b style="left:${at(T)}">target ${T}</b></span><span class="n">⌀</span></div>
-      ${arr.map(a => { const v = a.c / a.n, c = v >= T ? COL.done : COL.part; return `<div class="bar-row click" data-act="dsec" data-s="${esc(a.k)}" role="button" tabindex="0"><span class="lab"><span class="loc-tag">${esc(a.k)}</span></span><span class="track ctrack"><i style="width:${at(v)};background:${c}"></i>${tl}</span><span class="n num" style="color:${c}">${num1(v)}<span>${a.n} ${esc(t('col_loc'))}</span></span></div>`; }).join('')}
+      ${arr.map(a => { const v = a.c / a.n, c = v >= T ? COL.done : COL.part; return `<div class="bar-row click" data-act="dsec" data-m="co" data-s="${esc(a.k)}" role="button" tabindex="0"><span class="lab"><span class="loc-tag">${esc(a.k)}</span></span><span class="track ctrack"><i style="width:${at(v)};background:${c}"></i>${tl}</span><span class="n num" style="color:${c}">${num1(v)}<span>${a.n} ${esc(t('col_loc'))}</span></span></div>`; }).join('')}
       <div class="bar-row cb-axis"><span></span><span class="cb-scale">${ticks.map(v => `<b style="left:${at(v)}">${v}</b>`).join('')}</span><span></span></div>
     </div>
     <div class="legend-row"><span><i style="background:${COL.done}"></i>${esc(t('leg_ok', { t: T }))}</span><span><i style="background:${COL.part}"></i>${esc(t('leg_low', { t: T }))}</span></div>`;
     const table = `<div class="table-wrap"><table><thead><tr><th>${esc(t('col_sector'))}</th><th class="r">${esc(t('col_loc'))}</th><th class="r">Colli</th><th class="r">⌀</th><th class="r">${esc(t('col_low', { t: T }))}</th></tr></thead>
-      <tbody>${arr.map(a => { const v = a.c / a.n; return `<tr class="click" data-act="dsec" data-s="${esc(a.k)}"><td><span class="loc-tag">${esc(a.k)}</span></td><td class="r num">${a.n}</td><td class="r num" style="color:var(--white)">${a.c}</td><td class="r num" style="color:${v >= T ? COL.done : COL.part};font-weight:700">${num1(v)}</td><td class="r num">${a.low}</td></tr>`; }).join('')}</tbody>
+      <tbody>${arr.map(a => { const v = a.c / a.n; return `<tr class="click" data-act="dsec" data-m="co" data-s="${esc(a.k)}"><td><span class="loc-tag">${esc(a.k)}</span></td><td class="r num">${a.n}</td><td class="r num" style="color:var(--white)">${a.c}</td><td class="r num" style="color:${v >= T ? COL.done : COL.part};font-weight:700">${num1(v)}</td><td class="r num">${a.low}</td></tr>`; }).join('')}</tbody>
       <tfoot><tr><td>${esc(t('total'))}</td><td class="r num">${has.length}</td><td class="r num">${tot}</td><td class="r num" style="color:${av >= T ? COL.done : COL.part}">${num1(av)}</td><td class="r num">${low}</td></tr></tfoot></table></div>`;
     return kpis + note + colliCard(D) + card(esc(t('c_colli')), `<p class="hint">${esc(t('colli_hint', { t: T }))}</p>${sortBar}${bars}`) + card(esc(t('c_table')), table, true);
   }
 
   /* [Overview] — static target, completed vs not completed, lost time, System / Picker */
   function anOverview(D) {
-    const { n, c, P, nd } = D;
+    const { c, P, nd } = D, m2 = ui.model === '2';
+    const n = m2 ? D.u : D.n;                        // [1] tasks · [2] points
     const tg = cfg.tgt * nd;
     const rem = Math.max(0, tg - n);
     const p = Math.min(100, Math.round(n / tg * 100));
-    const pie = [{ label: t('completed'), sub: t('all_statuses'), n, color: '#00ff41' }, { label: t('not_completed'), sub: t('to_target', { t: tg }), n: rem, color: '#1c3a24' }];
+    const pie = [{ label: t('completed'), sub: m2 ? t('pts') : t('all_statuses'), n, color: '#00ff41' }, { label: t('not_completed'), sub: t('to_target', { t: tg }), n: rem, color: '#1c3a24' }];
     const kpis = `<div class="kpis k4">${kpi(t('k_target'), tg, '', nd > 1 ? t('k_target_sn', { d: nd, t: cfg.tgt }) : t('k_target_s1', { h: cfg.hrs }), true)}
-      ${ST.map(s => kpi(SYM[s] + ' ' + stName(s), c(s), pct(c(s), n), '')).join('')}</div>`;
+      ${ST.map(s => (m2 ? kpi(SYM[s] + ' ' + stName(s), D.cu(s), '', c(s) + ' ' + t('tasks_w')) : kpi(SYM[s] + ' ' + stName(s), c(s), pct(c(s), D.n), ''))).join('')}</div>`;
     const lostRows = D.list.filter(r => r.st === 'no' && isTimed(r));
     const L = sum(lostRows.map(dur));
     const lost = lostRows.length
@@ -1519,25 +1815,36 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
         + kv(esc(t('lost_inst')), `<span class="wa">${esc(t('lost_tasks', { n: num1(L / pace()) }))}</span>`, esc(t('lost_calc', { a: mmss(L), p: mmss(pace()) })))
       : `<p class="hint">${esc(t('lost_none'))}${c('no') ? ' · ' + esc(t('lost_n', { n: c('no') })) : ''}</p>`;
     const T = timing(D.sel);
-    const real = T.rs.length ? (() => { const rt = Math.max(1, Math.round(T.ACT / pace())); return `<p style="margin-bottom:10px">${esc(t('real_teaser', { rt, p: pct(T.rs.length, rt), o: hmin(T.other) }))}</p><button type="button" class="btn btn-sm" data-act="tab" data-v="rw">${esc(t('go_real'))}</button>`; })() : `<p class="hint">${esc(t('no_time'))}</p>`;
-    const bySegs = [{ label: 'System', n: n - P, color: SYS_COL }, { label: 'Picker', n: P, color: PICK_COL }];
+    const rtAll = sum(T.cs.map(realTgt)), doneT = m2 ? uSum(T.rs) : T.rs.length;
+    const real = T.rs.length ? `<p style="margin-bottom:10px">${esc(t('real_teaser', { rt: rtAll, p: pct(doneT, rtAll), o: hmin(T.other) }))}</p><button type="button" class="btn btn-sm" data-act="tab" data-v="rw">${esc(t('go_real'))}</button>` : `<p class="hint">${esc(t('no_time'))}</p>`;
+    const bySegs = [{ label: 'System', n: D.n - P, color: SYS_COL }, { label: 'Picker', n: P, color: PICK_COL }];
     const ynCard = (k, title, yesL, noL) => {      // Safety / Sys Fit: yes · no · not entered; the centre = yes of the entered ones
       const y = D.list.filter(r => r[k] === 'yes').length, no = D.list.filter(r => r[k] === 'no').length;
-      const segs = [{ label: yesL, n: y, color: COL.done }, { label: noL, n: no, color: COL.no }, { label: t('not_entered'), n: n - y - no, color: NONE_COL }];
-      return card(esc(title), `<div class="status-top">${donutHTML(segs, n, y + no ? pct(y, y + no) : '—', t('yes_of'))}${bigLegend(segs, n)}</div>`);
+      const segs = [{ label: yesL, n: y, color: COL.done }, { label: noL, n: no, color: COL.no }, { label: t('not_entered'), n: D.n - y - no, color: NONE_COL }];
+      return card(esc(title), `<div class="status-top">${donutHTML(segs, D.n, y + no ? pct(y, y + no) : '—', t('yes_of'))}${bigLegend(segs, D.n)}</div>`);
     };
-    return card(esc(t('c_completed')), `<div class="status-top">${donutHTML(pie, tg, p + '%', t('of_target', { t: tg }))}${bigLegend(pie, 0)}</div>`)
+    let m2box = '';
+    if (m2) {                                        // [2]: where the points come from, and the real target without the time of tasks with no bulk
+      const back = D.list.filter(r => r.bulk && !r.full).length, full = D.list.filter(r => r.bulk && r.full).length, nob = D.list.filter(r => !r.bulk).length;
+      const nobT = sum(T.cs.map(x => noBulkTime(x.rs)));
+      m2box = `<div class="m2box">${kv(esc(t('m2_back', { n: back })), `<b class="wh">${back * 2}</b>`)}${kv(esc(t('m2_full', { n: full })), `<b class="wh">${full}</b>`)}${kv(esc(t('m2_nob', { n: nob, d: hmin(nobT) })), '<span class="muted">0</span>')}`
+        + (T.cs.length ? `<div class="rt">${kv(esc(t('m2_real', { h: hmin(cfg.hrs * 3600 * T.cs.length), d: hmin(nobT) })), `<b class="up">${rtAll}</b>`, esc(t('m2_real_s', { p: mmss(pace()) })))}</div>` : '') + '</div>';
+    }
+    return card(esc(t('c_completed')), `<div class="status-top">${donutHTML(pie, tg, p + '%', t('of_target', { t: tg }))}${bigLegend(pie, 0)}</div>${m2box}`)
       + kpis
-      + `<div class="grid2">${card(esc(t('c_ratio')), `<div class="status-top">${donutHTML(bySegs, n, n, t('entries'))}${bigLegend(bySegs, n)}</div>`)}${card(esc(t('c_lost')), lost)}</div>`
+      + `<div class="grid2">${card(esc(t('c_ratio')), `<div class="status-top">${donutHTML(bySegs, D.n, D.n, t('entries'))}${bigLegend(bySegs, D.n)}</div>`)}${card(esc(t('c_lost')), lost)}</div>`
       + `<div class="grid2">${ynCard('safe', 'Safety', t('safe_yes'), t('safe_no'))}${ynCard('fit', 'Sys Fit', t('fit_yes'), t('fit_no'))}</div>`
       + card(esc(t('c_real')), real);
   }
+
 
   /* [Time] — time per status, between tasks, advice for the target */
   function anTime(D) {
     const T = timing(D.sel);
     if (!T.rs.length) return timeCard(D, null) + empty(t('no_time'));      // the Timeline still shows the other days
-    const n = T.rs.length, cyc = T.ACT / n, perH = n / (T.ACT / 3600), days = T.cs.length;
+    const n = uSum(T.rs);                            // [1] tasks · [2] points
+    if (!n) return timeCard(D, T) + empty(t('m2_none'));
+    const cyc = T.ACT / n, perH = n / (T.ACT / 3600), days = T.cs.length;
     const S = (cfg.tgt * cyc - cfg.hrs * 3600);
     const rowsT = ST.map(k => { const d = T.rs.filter(r => r.st === k).map(dur); return { l: SYM[k] + ' ' + stName(k), c: COL[k], s: sum(d), a: avg(d), n: d.length }; })
       .concat([{ l: t('between'), c: SYS_COL, s: sum(T.normal.map(s => s.g)), a: avg(T.normal.map(s => s.g)), n: T.normal.length }]);
@@ -1546,14 +1853,14 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     let adv;
     if (S <= 0) adv = `<p class="up">${esc(t('adv_ok'))}</p>`;
     else {
-      const opts = ST.filter(k => T.rs.some(r => r.st === k)).map(k => {
+      const opts = ST.filter(k => uSum(T.rs.filter(r => r.st === k)) > 0).map(k => {
         const a = avg(T.rs.filter(r => r.st === k).map(dur));
-        return [SYM[k] + ' ' + stName(k), a, S / (cfg.tgt * T.rs.filter(r => r.st === k).length / n)];
+        return [SYM[k] + ' ' + stName(k), a, S / (cfg.tgt * uSum(T.rs.filter(r => r.st === k)) / n)];
       }).concat(T.normal.length ? [[t('between'), avg(T.normal.map(s => s.g)), S / Math.max(1, cfg.tgt - 1)]] : []);
       adv = `<p style="margin-bottom:10px">${esc(t('adv_main', { t: cfg.tgt, h: cfg.hrs, p: mmss(pace()), c: mmss(cyc), x: mmss(cyc - pace()) }))}</p><span class="lbl">${esc(t('adv_or'))}</span>`
         + opts.map(([l, a, x]) => kv(`${esc(l)}: ${mmss(a)}${x < a ? ' → ' + mmss(a - x) : ''}`, x < a ? `<span class="dn">−${mmss(x)}</span>` : `<span class="muted">${esc(t('adv_not'))}</span>`)).join('');
     }
-    return `<div class="kpis k4">${kpi(t('k_on_tasks'), hmK(T.ACT), '', t('k_on_tasks_s'), true)}${kpi(t('k_per_h'), num1(perH), '', t('tgt_s', { v: num1(cfg.tgt / cfg.hrs) }))}${kpi(t('k_cycle'), mmss(cyc), '', t('tgt_s', { v: mmss(pace()) }))}${kpi(t('k_tasks'), n, '', days > 1 ? t('k_target_sn', { d: days, t: '' }).replace(/\s×\s*$/, '') : '')}</div>
+    return `<div class="kpis k4">${kpi(t('k_on_tasks'), hmK(T.ACT), '', t('k_on_tasks_s'), true)}${kpi(t('k_per_h'), num1(perH), '', t('tgt_s', { v: num1(cfg.tgt / cfg.hrs) }))}${kpi(t('k_cycle'), mmss(cyc), '', t('tgt_s', { v: mmss(pace()) }))}${kpi(ui.model === '2' ? t('k_pts') : t('k_tasks'), n, '', days > 1 ? t('k_target_sn', { d: days, t: '' }).replace(/\s×\s*$/, '') : '')}</div>
       ${timeCard(D, T)}
       <div class="grid2">${card(esc(t('c_time_status')), list)}${card(esc(t('c_advice', { t: cfg.tgt })), adv)}</div>`;
   }
@@ -1566,8 +1873,13 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   const LC = {};                                   // id → { m: { h, d }, view, yr: { h, d }, x0: { h, d }, sig }
   const LW = 340, LH = 214, PL = 38, PW = 294, PT = 16, PH = 160;
   const DAY_WIN = 6;                               // days side by side on a Timeline
+  const LC_V = ['h', 'y', 'd'];                    // [Hour] · [Day] · [Timeline]
+  const WD_COL = ['#00ff41', '#ffd23f', '#4fc3ff', '#ff9f43', '#c792ff', '#ff6b9d', '#7dffb0'];   // [Hour]: a colour per weekday
+  const DT_COL = ['#00ff41', '#ffd23f', '#4fc3ff', '#ff9f43', '#c792ff', '#ff6b9d', '#7dffb0', '#e6ffec', '#9ad7ff', '#ffe9a3'];
+  const DAY_LINES = 10;                            // [Day]: at most this many days (the newest)
   const median = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
   const lcNice = span => { const raw = Math.max(1e-6, span) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(x => x * mag).find(s => s >= raw); };
+  const dsh = i => t('dshort').split(',')[i] || '';
   const lcFmt = v => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : num1(v));
 
   /* per clock hour of the shift: tasks (or colli) finished in it; only shifts that pass `use` count */
@@ -1589,7 +1901,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       const rs = rows.filter(r => keyOf(r) === k && !isOT(r));
       if (keep && !keep(rs)) return null;
       const [a, b] = keyLabel(k).split(' ');
-      return { v: sum(rs.map(val)), a, b, hi: anDow !== '*' && dowOfKey(k) === anDow, k };
+      return { v: sum(rs.map(val)), a, b, hi: anDows !== '*' && anDows.includes(dowOfKey(k)), k };
     }).filter(Boolean);
   }
 
@@ -1598,7 +1910,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     const hiIdx = vals.map((p, i) => (p.hi ? i : -1)).filter(i => i >= 0).pop();
     const xDef = hiIdx != null && hiIdx < xMax ? Math.max(0, hiIdx - win + 1) : xMax;   // newest days, or the marked day
     const x0 = Math.min(xMax, Math.max(0, st.x0 == null ? xDef : st.x0));
-    const vs = vals.filter(p => p.v != null).map(p => p.v);
+    const vs = (m.series ? m.series.flatMap(x => x.vals) : vals).filter(p => p.v != null).map(p => p.v);
     let def, hi, peak = null, low = null;
     if (m.clamp) {
       const mid = median(vs);
@@ -1622,10 +1934,12 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     const yC = v => Math.min(PT + PH, Math.max(PT, yPx(v)));
     const seen = i => xPx(i) >= PL - 1 && xPx(i) <= PL + PW + 1;
     const vals = m.vals, day = cls === 'd';
+    const SR = m.series || [{ vals, color: m.color }], one = SR.length === 1;      // [Hour] / [Day]: one line per day
+    const allP = SR.flatMap(x => x.vals.map((p, i) => ({ v: p.v, i })));
     const step = lcNice(g.y1 - g.y0), ticks = [];
     for (let v = Math.ceil(g.y0 / step - 1e-9) * step; v <= g.y1 + 1e-9; v += step) ticks.push(v);
     // a line's label goes where no point or number is: right / left, above / below
-    const room = (xc, ly) => Math.min(99, ...vals.map((p, i) => (p.v != null && seen(i) && Math.abs(xPx(i) - xc) < 44 ? Math.max(yC(p.v) - 21 - (ly + 12), ly - (yC(p.v) + 6)) : 99)));
+    const room = (xc, ly) => Math.min(99, ...allP.map(({ v, i }) => (v != null && seen(i) && Math.abs(xPx(i) - xc) < 44 ? Math.max(yC(v) - 21 - (ly + 12), ly - (yC(v) + 6)) : 99)));
     const hline = (v, label, color, dash) => {
       if (v == null || v < g.y0 || v > g.y1) return '';
       const y = yPx(v);
@@ -1644,41 +1958,54 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       + (m.target ? hline(m.target.v, 'target ' + lcFmt(m.target.v), m.target.color, '5 4') : '')
       + (m.clamp ? hline(g.peak, 'Peak ' + lcFmt(g.peak), '#ff6b5e', '4 3') + hline(g.low, 'Low ' + lcFmt(g.low), '#9ad7ff', '4 3') : '')
       + vals.map((p, i) => (seen(i) ? `<text x="${f1(xPx(i))}" y="${day ? 190 : 194}" fill="${p.hi ? m.color : m.axis}" font-size="10" text-anchor="middle"${p.hi ? ' font-weight="700"' : ''}>${esc(p.a)}${day ? `<tspan x="${f1(xPx(i))}" dy="12" font-weight="400">${esc(p.b)}</tspan>` : ''}</text>` : '')).join('');
-    const line = vals.map((p, i) => (p.v == null ? null : f1(xPx(i)) + ',' + f1(yC(p.v)))).filter(Boolean).join(' ');
-    const pts = vals.map((p, i) => {
-      if (p.v == null || !seen(i)) return '';
-      const x = xPx(i), over = p.v > g.y1, under = p.v < g.y0, off = over || under, y = over ? PT : under ? PT + PH : yPx(p.v);
-      if (off) {                                   // past Peak / Low: on the edge, red, with an arrow and the real number
-        const tri = over ? `${f1(x - 5)},${f1(y - 6)} ${f1(x + 5)},${f1(y - 6)} ${f1(x)},${f1(y - 13)}` : `${f1(x - 5)},${f1(y - 13)} ${f1(x + 5)},${f1(y - 13)} ${f1(x)},${f1(y - 6)}`;
-        const end = x > PL + PW - 40;
-        return `<circle cx="${f1(x)}" cy="${f1(y)}" r="3.5" fill="#020602" stroke="#ff6b5e" stroke-width="1.8"/><polygon points="${tri}" fill="#ff6b5e"/>`
-          + `<text x="${f1(end ? x - 9 : x + 9)}" y="${f1(y - 5)}" fill="#ff6b5e" font-size="11" font-weight="700" text-anchor="${end ? 'end' : 'start'}">${lcFmt(p.v)}</text>`;
-      }
-      return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${p.hi ? 6 : 3.5}" fill="${p.hi ? m.color : '#020602'}" stroke="${m.color}" stroke-width="1.8"/>`
-        + `<text x="${f1(x)}" y="${f1(y - (p.hi ? 12 : 9))}" fill="${m.label}" font-size="11" font-weight="700" text-anchor="middle">${lcFmt(p.v)}</text>`;
-    }).join('');
-    return `<g class="ax">${axis}</g><g clip-path="url(#lcc)"><polyline class="ln" points="${line}" pathLength="100" fill="none" stroke="${m.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 3px ${m.glow})"/><g class="pt">${pts}</g></g>`;
+    const layer = x => {
+      const line = x.vals.map((p, i) => (p.v == null ? null : f1(xPx(i)) + ',' + f1(yC(p.v)))).filter(Boolean).join(' ');
+      const pts = x.vals.map((p, i) => {
+        if (p.v == null || !seen(i)) return '';
+        const X = xPx(i), over = p.v > g.y1, under = p.v < g.y0, off = over || under, y = over ? PT : under ? PT + PH : yPx(p.v);
+        if (off) {                                 // past Peak / Low: on the edge, red, with an arrow (and the real number on one line)
+          const tri = over ? `${f1(X - 5)},${f1(y - 6)} ${f1(X + 5)},${f1(y - 6)} ${f1(X)},${f1(y - 13)}` : `${f1(X - 5)},${f1(y - 13)} ${f1(X + 5)},${f1(y - 13)} ${f1(X)},${f1(y - 6)}`;
+          const end = X > PL + PW - 40;
+          return `<circle cx="${f1(X)}" cy="${f1(y)}" r="3.5" fill="#020602" stroke="#ff6b5e" stroke-width="1.8"/><polygon points="${tri}" fill="#ff6b5e"/>`
+            + (one ? `<text x="${f1(end ? X - 9 : X + 9)}" y="${f1(y - 5)}" fill="#ff6b5e" font-size="11" font-weight="700" text-anchor="${end ? 'end' : 'start'}">${lcFmt(p.v)}</text>` : '');
+        }
+        if (!one) return `<circle cx="${f1(X)}" cy="${f1(y)}" r="2.8" fill="${x.color}"/>`;
+        return `<circle cx="${f1(X)}" cy="${f1(y)}" r="${p.hi ? 6 : 3.5}" fill="${p.hi ? x.color : '#020602'}" stroke="${x.color}" stroke-width="1.8"/>`
+          + `<text x="${f1(X)}" y="${f1(y - (p.hi ? 12 : 9))}" fill="${m.label}" font-size="11" font-weight="700" text-anchor="middle">${lcFmt(p.v)}</text>`;
+      }).join('');
+      const glow = one && !m.series && m.glow ? m.glow : x.color + '99';
+      return `<polyline class="ln" points="${line}" pathLength="100" fill="none" stroke="${x.color}" stroke-width="${one ? 2.4 : 2}" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 ${one ? 3 : 2}px ${glow})"/><g class="pt">${pts}</g>`;
+    };
+    return `<g class="ax">${axis}</g><g clip-path="url(#lcc)">${SR.map(layer).join('')}</g>`;
   }
+
   const lcState = (id, v) => { const s = LC[id]; return { yr: s.yr[v], x0: s.x0[v] }; };
   function lcSVG(id) {
     const s = LC[id];
-    s.g = { h: s.m.h ? lcGeo(s.m.h, lcState(id, 'h')) : null, d: s.m.d ? lcGeo(s.m.d, lcState(id, 'd')) : null };
+    s.g = {};
+    LC_V.forEach(v => { s.g[v] = s.m[v] ? lcGeo(s.m[v], lcState(id, v)) : null; });
     return `<defs><clipPath id="lcc"><rect x="${PL - 4}" y="0" width="${PW + 8}" height="${LH}"/></clipPath></defs>`
-      + `<g class="lc-h">${lcLayer(s.m.h, s.g.h, 'h')}</g><g class="lc-d">${lcLayer(s.m.d, s.g.d, 'd')}</g>`;
+      + LC_V.map(v => `<g class="lc-${v}">${lcLayer(s.m[v], s.g[v], v)}</g>`).join('');
   }
+
   /* the card: id = 'tm' (Time) or 'co' (Colli); m = { h, d } models; hints = { h, d } (optional) */
-  function lcCard(id, m, labels, hints, sig) {
+  /* the card: id = 'tm' (Time) or 'co' (Colli); m = { h, y, d } models; legends = { h, y, d } (HTML) */
+  function lcCard(id, m, labels, legends, sig) {
     const old = LC[id];
-    const keep = old && old.sig === sig;           // a new week / day starts the chart afresh
-    const s = LC[id] = { m, sig, view: 'h', yr: keep ? old.yr : { h: null, d: null }, x0: keep ? old.x0 : { h: null, d: null } };
+    const keep = old && old.sig === sig;           // a new choice of weeks / days starts the chart afresh
+    const z = () => ({ h: null, y: null, d: null });
+    const s = LC[id] = { m, sig, view: 'h', yr: keep ? old.yr : z(), x0: keep ? old.x0 : z() };
     const want = (ui.lcv && ui.lcv[id]) || 'h';
-    s.view = m[want] ? want : (m.h ? 'h' : 'd');
-    const d = s.view === 'd';
+    s.view = m[want] ? want : LC_V.find(v => m[v]);
+    const cls = s.view === 'h' ? '' : ' ' + s.view;
     const btn = (v, label) => `<button type="button" class="${v}" data-act="lcv" data-c="${id}" data-v="${v}" aria-pressed="${s.view === v}"${m[v] ? '' : ' disabled'}><b>[${s.view === v ? '✓' : ' '}]</b> ${esc(label)}</button>`;
-    return `<section class="card lc-card${d ? ' d' : ''}" data-lcc="${id}"><div class="lc-head">${btn('h', labels.h)}${btn('d', 'Timeline')}</div>
-      <div class="card-body"><div class="lc-box${d ? ' d' : ''}${m.zoom ? ' zoom' : ''}" data-lc="${id}"><svg class="lc-svg" viewBox="0 0 ${LW} ${LH}" role="img" aria-label="${esc(labels.aria || '')}">${lcSVG(id)}</svg></div>
-      ${hints ? `<p class="hint lc-hint-h">${esc(hints.h || '')}</p><p class="hint lc-hint-d">${esc(hints.d || '')}</p>` : ''}</div></section>`;
+    const leg = v => `<div class="lc-leg lc-leg-${v}">${(legends && legends[v]) || ''}</div>`;
+    return `<section class="card lc-card${cls}" data-lcc="${id}"><div class="lc-head">${btn('h', labels.h)}${btn('y', labels.y)}${btn('d', 'Timeline')}</div>
+      <div class="card-body"><div class="lc-box${cls}${m.zoom ? ' zoom' : ''}" data-lc="${id}"><svg class="lc-svg" viewBox="0 0 ${LW} ${LH}" role="img" aria-label="${esc(labels.aria || '')}">${lcSVG(id)}</svg></div>
+      ${leg('h')}${leg('y')}${leg('d')}</div></section>`;
   }
+  const legHTML = (series, more) => series.map(x => `<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join('') + (more ? `<small>${esc(t('leg_more', { n: more }))}</small>` : '');
+
   function lcRedraw(id) {
     const box = document.querySelector(`.lc-box[data-lc="${id}"]`), s = LC[id], v = s.view;
     if (!box || !s.m[v]) return;
@@ -1686,7 +2013,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     const layer = box.querySelector('.lc-' + v);
     if (layer) layer.innerHTML = lcLayer(s.m[v], s.g[v], v);
   }
-  function lcSwitch(id, v) {                        // [Po satu] ⇄ [Timeline]: the layers' CSS does the animation
+  function lcSwitch(id, v) {                        // [Hour] ⇄ [Day] ⇄ [Timeline]: the layers' CSS does the animation
     const s = LC[id];
     if (!s || !s.m[v] || s.view === v) return;
     s.view = v;
@@ -1694,10 +2021,11 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     store();
     const card = document.querySelector(`.lc-card[data-lcc="${id}"]`);
     if (!card) return;
-    card.classList.toggle('d', v === 'd');
-    card.querySelector('.lc-box').classList.toggle('d', v === 'd');
+    const box = card.querySelector('.lc-box');
+    ['y', 'd'].forEach(c => { card.classList.toggle(c, v === c); box.classList.toggle(c, v === c); });
     card.querySelectorAll('.lc-head button').forEach(b => { const on = b.dataset.v === v; b.setAttribute('aria-pressed', String(on)); b.querySelector('b').textContent = on ? '[✓]' : '[ ]'; });
   }
+
   /* fingers and mouse on a chart */
   function lcMount() {
     document.querySelectorAll('.lc-box[data-lc]').forEach(box => {
@@ -1764,28 +2092,44 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   }
 
   /* [Time]: tasks per hour (green) / per day (yellow), target lines */
-  function timeCard(D, T) {
-    const H1 = T && T.cs.length ? hourVals(T.cs, () => 1) : null;
-    const tph = cfg.tgt / cfg.hrs;
-    const hm = H1 && H1.n ? { vals: H1.vals, color: C_TASK, glow: 'rgba(0,255,65,.8)', label: '#e6ffec', grid: '#0f4d22', axis: '#5fd47f', target: { v: tph, color: COL.part } } : null;
-    const dv = dayVals(D, () => 1);
-    const dm = dv.length ? { vals: dv, color: '#ffd23f', glow: 'rgba(255,210,63,.8)', label: '#fff3c4', grid: '#3a3410', axis: '#c9b25a', target: { v: cfg.tgt, color: '#e6ffec' }, win: DAY_WIN } : null;
-    if (!hm && !dm) return '';
-    const hHint = hm ? t('hour_hint', { v: num1(tph) }) + (H1.n > 1 ? ' ' + t('hour_avg', { n: H1.n }) : '') + (H1.live ? ' ' + t('hour_live') : '') : t('no_time');
-    return lcCard('tm', { h: hm, d: dm }, { h: t('c_hour'), aria: t('tl_aria', { l: dv.map(p => p.a + ' ' + p.b + ' ' + p.v).join(', ') }) },
-      { h: hHint, d: t('tl_hint', { t: cfg.tgt }) }, anWeek + '|' + anDow);
+  /* [Hour]: one line per weekday, ⌀ of the chosen weeks (Mon, Wed …) · [Day]: one line per day (Mon(49), Mon(50) …) */
+  function hourSeries(cs, val, use) {
+    const by = {};
+    cs.filter(use || (() => true)).forEach(c => { const d = dowOfKey(c.key); if (d !== '*') (by[d] = by[d] || []).push(c); });
+    return Object.keys(by).map(Number).sort((a, b) => a - b).map(d => ({ name: dsh(d), color: WD_COL[d], vals: hourVals(by[d], val).vals }));
   }
+  function dateSeries(cs, val, use) {
+    const all = cs.filter(use || (() => true)), list = all.slice(-DAY_LINES);
+    return { more: all.length - list.length, series: list.map((c, i) => ({ name: dsh(dowOfKey(c.key)) + '(' + (+weekOfKey(c.key).slice(6)) + ')', color: DT_COL[i % DT_COL.length], vals: hourVals([c], val).vals })) };
+  }
+  /* [Time]: tasks ([2]: points) per hour (one line per day) / per day (yellow), target lines */
+  function timeCard(D, T) {
+    const tph = cfg.tgt / cfg.hrs, cs = T ? T.cs : [];
+    const base = { label: '#e6ffec', grid: '#0f4d22', axis: '#5fd47f', target: { v: tph, color: '#e6ffec' } };
+    const mk = list => (list.length ? Object.assign({ series: list, vals: list[0].vals, color: list[0].color }, base) : null);
+    const hs = hourSeries(cs, U), ds = dateSeries(cs, U);
+    const dv = dayVals(D, U);
+    const dm = dv.length ? { vals: dv, color: '#ffd23f', glow: 'rgba(255,210,63,.8)', label: '#fff3c4', grid: '#3a3410', axis: '#c9b25a', target: { v: cfg.tgt, color: '#e6ffec' }, win: DAY_WIN } : null;
+    const hm = mk(hs), ym = mk(ds.series);
+    if (!hm && !ym && !dm) return '';
+    return lcCard('tm', { h: hm, y: ym, d: dm }, { h: t('v_hour'), y: t('v_day'), aria: t('tl_aria', { l: dv.map(p => p.a + ' ' + p.b + ' ' + p.v).join(', ') }) },
+      { h: legHTML(hs), y: legHTML(ds.series, ds.more), d: legHTML([{ name: t('leg_tl'), color: '#ffd23f' }]) }, selSig());
+  }
+
   /* [Colli]: colli per hour / per day, Peak / Low, zoom and drag */
   function colliCard(D) {
-    const T = timing(D.sel), hasC = r => r.colli != null;
-    const H1 = T.cs.length ? hourVals(T.cs, r => (r.colli != null ? r.colli : 0), c => c.rs.some(hasC)) : null;
-    const base = { clamp: true, label: '#e6ffec' };
-    const hm = H1 && H1.n ? Object.assign({ vals: H1.vals, color: C_TASK, glow: 'rgba(0,255,65,.8)', grid: '#0f4d22', axis: '#5fd47f' }, base) : null;
-    const dv = dayVals(D, r => (r.colli != null ? r.colli : 0), rs => rs.some(hasC));
-    const dm = dv.length ? Object.assign({ vals: dv, color: '#ffd23f', glow: 'rgba(255,210,63,.8)', grid: '#3a3410', axis: '#c9b25a', win: DAY_WIN }, base, { label: '#fff3c4' }) : null;
-    if (!hm && !dm) return '';
-    return lcCard('co', { h: hm, d: dm, zoom: true }, { h: t('c_colli_hour'), aria: t('co_aria', { l: dv.map(p => p.a + ' ' + p.b + ' ' + p.v).join(', ') }) }, null, anWeek + '|' + anDow);
+    const T = timing(D.sel), hasC = r => r.colli != null, use = c => c.rs.some(hasC), cv = r => (r.colli != null ? r.colli : 0);
+    const base = { clamp: true, label: '#e6ffec', grid: '#0f4d22', axis: '#5fd47f' };
+    const mk = list => (list.length ? Object.assign({ series: list, vals: list[0].vals, color: list[0].color }, base) : null);
+    const hs = hourSeries(T.cs, cv, use), ds = dateSeries(T.cs, cv, use);
+    const dv = dayVals(D, cv, rs => rs.some(hasC));
+    const dm = dv.length ? { vals: dv, color: '#ffd23f', glow: 'rgba(255,210,63,.8)', grid: '#3a3410', axis: '#c9b25a', win: DAY_WIN, clamp: true, label: '#fff3c4' } : null;
+    const hm = mk(hs), ym = mk(ds.series);
+    if (!hm && !ym && !dm) return '';
+    return lcCard('co', { h: hm, y: ym, d: dm, zoom: true }, { h: t('v_hour'), y: t('v_day'), aria: t('co_aria', { l: dv.map(p => p.a + ' ' + p.b + ' ' + p.v).join(', ') }) },
+      { h: legHTML(hs), y: legHTML(ds.series, ds.more), d: legHTML([{ name: t('leg_tl'), color: '#ffd23f' }]) }, selSig());
   }
+
 
   /* [Sectors] — bars with sorting + sortable table */
   function sectorAgg(list) {
@@ -1821,8 +2165,8 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   function anWorkflow(D) {
     const all = D.keys.map(k => {
       const rs = rows.filter(r => keyOf(r) === k && !isOT(r));
-      const o = { k, n: rs.length, ot: otOf(k) };
-      ST.forEach(s => { o[s] = rs.filter(r => r.st === s).length; });
+      const o = { k, n: uSum(rs), ot: otOf(k) };                 // [1] tasks · [2] points
+      ST.forEach(s => { o[s] = uSum(rs.filter(r => r.st === s)); });
       return o;
     });
     const per = all.slice(-10);
@@ -1853,7 +2197,9 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   function anPersonal(D) {
     const T = timing(D.sel);
     if (!T.rs.length) return empty(t('no_time'));
-    const rs = T.rs, n = rs.length, cyc = T.ACT / n;
+    const rs = T.rs, n = uSum(rs);                   // [1] tasks · [2] points
+    if (!n) return empty(t('m2_none'));
+    const cyc = T.ACT / n;
     const lo = rs.reduce((a, b) => (dur(b) > dur(a) ? b : a)), sh = rs.reduce((a, b) => (dur(b) < dur(a) ? b : a));
     const sys = rs.filter(r => !isPick(r.by)).map(dur), pk = rs.filter(r => isPick(r.by)).map(dur);
     const secs = SECTORS.map(s => { const d = rs.filter(r => sectorOf(r.loc) === s).map(dur); return [s, avg(d), d.length]; }).filter(x => x[2]);
@@ -1881,20 +2227,20 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     if (D.sel.length > 1) {
       const cs = dated.map(shiftCalc).filter(Boolean);
       if (!cs.length) return empty(t('no_time'));
-      const rowsH = cs.map(c => { const rt = Math.max(1, Math.round(c.ACT / pace())); const ot = otOf(c.key); return `<tr class="click" data-act="day" data-v="${esc(c.key)}"><td>${esc(keyLabel(c.key))}</td><td class="r num wh">${c.rs.length}</td><td class="r num">${rt}</td><td class="r num up">${pct(c.rs.length, rt)}</td><td class="r num">${pct(c.rs.length, cfg.tgt)}</td><td class="r num wa">${hmin(c.other)}</td><td class="r num">${ot.n ? hmin(ot.s) : '—'}</td></tr>`; }).join('');
-      const n = sum(cs.map(c => c.rs.length)), ACT = sum(cs.map(c => c.ACT)), rt = Math.max(1, Math.round(ACT / pace()));
+      const rowsH = cs.map(c => { const rt = realTgt(c), u = uSum(c.rs); const ot = otOf(c.key); return `<tr class="click" data-act="day" data-v="${esc(c.key)}"><td>${esc(keyLabel(c.key))}</td><td class="r num wh">${u}</td><td class="r num">${rt}</td><td class="r num up">${pct(u, rt)}</td><td class="r num">${pct(u, cfg.tgt)}</td><td class="r num wa">${hmin(c.other)}</td><td class="r num">${ot.n ? hmin(ot.s) : '—'}</td></tr>`; }).join('');
+      const n = sum(cs.map(c => uSum(c.rs))), rt = ui.model === '2' ? sum(cs.map(realTgt)) : Math.max(1, Math.round(sum(cs.map(c => c.ACT)) / pace()));
       return card(esc(t('rw_days')), `<p class="hint" style="padding:10px 14px 0">${esc(t('rw_pick'))}</p><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>${esc(t('col_day'))}</th><th class="r">${esc(t('k_done'))}</th><th class="r">${esc(t('k_real'))}</th><th class="r">${esc(t('k_real_p'))}</th><th class="r">${esc(t('k_static'))}</th><th class="r">${esc(t('w_other'))}</th><th class="r">${esc(t('col_ot'))}</th></tr></thead><tbody>${rowsH}</tbody>
         <tfoot><tr><td>${esc(t('total'))}</td><td class="r num">${n}</td><td class="r num">${rt}</td><td class="r num">${pct(n, rt)}</td><td class="r num">${pct(n, cfg.tgt * cs.length)}</td><td class="r num">${hmin(sum(cs.map(c => c.other)))}</td><td class="r num">${hmin(sum(cs.map(c => otOf(c.key).s)))}</td></tr></tfoot></table></div>`, true);
     }
     const c = shiftCalc(D.sel[0]);
     if (!c) return empty(t('no_time'));
-    const n = c.rs.length, rt = Math.max(1, Math.round(c.ACT / pace()));
+    const n = uSum(c.rs), rt = realTgt(c);           // [1] tasks · [2] points
     const span = (c.effE - c.S) / 1000;
     const parts = [[t('w_tasks'), c.ACT, C_TASK], [t('w_breaks'), c.brk, C_BRK], [t('w_extra'), c.extra, C_EXTRA], [t('w_other'), c.other, C_OTHER], [t('w_before'), c.before, C_EDGE], [t('w_after'), c.after, C_EDGE]];
     const comp = `<div class="comp">${parts.map(([l, v, col]) => (v > 0 ? `<i style="width:${(v / span * 100).toFixed(2)}%;background:${col}" title="${esc(l)}"></i>` : '')).join('')}</div>`
       + parts.map(([l, v, col]) => kv(`<i class="dot" style="background:${col}"></i>${esc(l)}`, hmin(v))).join('');
     const W = c.E - c.S, P = x => ((Math.min(Math.max(x, c.S), c.E) - c.S) / W * 100).toFixed(2) + '%';
-    const firstStart = c.rs[0].start, lastEnd = c.rs[n - 1].end;
+    const firstStart = c.rs[0].start, lastEnd = c.rs[c.rs.length - 1].end;
     let tl = `<i style="left:${P(firstStart)};width:calc(${P(lastEnd)} - ${P(firstStart)});background:${C_TASK}"></i>`
       + c.longs.map(s => `<i style="left:${P(s.a)};width:calc(${P(s.b)} - ${P(s.a)});background:${s.brk ? C_BRK : C_OTHER}"></i>`).join('')
       + BREAKS.map(([h]) => `<i class="mk" style="left:${P(c.S + h * H)}"></i>`).join('')
@@ -1908,7 +2254,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     const ot = otOf(c.key);
     const boss = t('boss_txt', { t: cfg.tgt, h: cfg.hrs, o: hmin(c.other), a: hmin(c.ACT), rt, n, p: pct(n, rt) });
     return (c.live ? `<p class="note warn">${esc(t('rw_live'))}</p>` : '')
-      + `<div class="kpis">${kpi(t('k_done'), n, '', t('k_done_s'), true)}${kpi(t('k_real'), rt, '', `${hmin(c.ACT)} ÷ ${mmss(pace())}`)}${kpi(t('k_real_p'), pct(n, rt), '', t('k_real_p_s'))}${kpi(t('k_static'), pct(n, cfg.tgt), '', t('of_target', { t: cfg.tgt }))}${kpi(t('w_other'), hmK(c.other), '', '')}${kpi(t('c_ot'), ot.n ? hmK(ot.s) : '—', '', ot.n ? t('ot_row', { n: ot.n, t: hhmm(c.E) }) : t('ot_none'))}</div>`
+      + `<div class="kpis">${kpi(ui.model === '2' ? t('k_pts') : t('k_done'), n, '', ui.model === '2' ? t('pts') : t('k_done_s'), true)}${kpi(t('k_real'), rt, '', `${hmin(ui.model === '2' ? Math.max(0, cfg.hrs * 3600 - noBulkTime(c.rs)) : c.ACT)} ÷ ${mmss(pace())}`)}${kpi(t('k_real_p'), pct(n, rt), '', t('k_real_p_s'))}${kpi(t('k_static'), pct(n, cfg.tgt), '', t('of_target', { t: cfg.tgt }))}${kpi(t('w_other'), hmK(c.other), '', '')}${kpi(t('c_ot'), ot.n ? hmK(ot.s) : '—', '', ot.n ? t('ot_row', { n: ot.n, t: hhmm(c.E) }) : t('ot_none'))}</div>`
       + `<div class="grid2">${card(esc(t('c_where')), comp)}${card(esc(t('c_boss')), `<p class="boss">${esc(boss)}</p>`)}</div>`
       + card(esc(t('c_timeline', { a: hhmm(c.S), b: hhmm(c.E) })), `<div class="tl">${tl}</div><div class="tl-ticks">${ticks}</div><p class="hint" style="margin-top:6px">${esc(t('tl_hint', { a: BREAKS.map(([h]) => hhmm(c.S + h * H)).join(' · ') }))}</p>`)
       + card(esc(t('c_stops')), stops);
@@ -2041,7 +2387,8 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     const days = D.sel.filter(k => !k.startsWith('~') && rows.some(r => keyOf(r) === k && isTimed(r) && !isOT(r)));
     if (!days.length) return empty(t('no_time'));
     if (!days.includes(trKey)) trKey = days[days.length - 1];
-    const pickDay = days.length > 1 ? `<div class="an-sel tr-sel"><label class="an-f"><span class="lbl">${esc(t('tr_day'))}</span><span class="an-s"><select id="trDay">${days.map(k => `<option value="${esc(k)}"${k === trKey ? ' selected' : ''}>${esc(keyLabel(k))}</option>`).join('')}</select><i aria-hidden="true">▾</i></span></label></div>` : '';
+    MDD.trD = { items: () => days.map(k => ({ v: k, l: keyLabel(k), on: k === trKey })), pick: v => { trKey = v; renderAn(); } };
+    const pickDay = days.length > 1 ? `<div class="an-sel tr-sel"><div class="an-f"><span class="lbl">${esc(t('tr_day'))}</span>${mddBtn('trD', esc(keyLabel(trKey)), { cls: 'big', aria: t('tr_day') })}</div></div>` : '';
     const R = trCalc(trKey);
     if (!R.tasks.length) { trS = null; return pickDay + empty(t('tr_none')); }
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2148,20 +2495,48 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   function trSeek(v) { const S = trS; if (!S || !S.dot) return; S.dragTo = performance.now() + 400; S.T = S.R.T0 + v / 1000 * (S.R.T1 - S.R.T0); trShow(); }
 
   /* sector details */
-  function sectorDlg(s) {
-    const D = anCtx();
-    const list = D.list.filter(r => sectorOf(r.loc) === s).slice().sort((a, b) => (b.start || 0) - (a.start || 0));
-    const cnt = st => list.filter(r => r.st === st).length;
-    openDlg(`<div class="dlg-head"><div><h2>${esc(s)}</h2><span class="hint">${esc(t('detail_n', { n: list.length }))} · ${esc(selName(D))}</span></div>
+  /* a rack (D51) from [Sectors] (time) or [Colli] (colli); [▾] = one sector of the rack (from Picking, else Bulk, when that is this rack) */
+  function blkOfRow(r, s) {
+    for (const v of [r.pick, r.bulk]) { const m = /^D(\d{2})-(\d{1,2})$/.exec(v || ''); if (m && 'D' + m[1] === s) return String(+m[2]); }
+    return '';
+  }
+  function sectorDlg(s, mode, blk) {
+    const D = anCtx(), co = mode === 'co', T = cfg.colli;
+    blk = blk || '';
+    const all = D.list.filter(r => sectorOf(r.loc) === s);
+    const list = (blk ? all.filter(r => blkOfRow(r, s) === blk) : all).slice().sort((a, b) => (b.start || 0) - (a.start || 0));
+    const blks = [...new Set(blocksOf(s.slice(1)).map(String).concat(all.map(r => blkOfRow(r, s)).filter(Boolean)))].sort((a, b) => a - b);
+    MDD.rk = { items: () => [{ v: '', l: t('all_opt'), s: String(all.length), on: !blk }].concat(blks.map(b => ({ v: b, l: b, s: String(all.filter(r => blkOfRow(r, s) === b).length), on: blk === b }))),
+      pick: v => sectorDlg(s, mode, v) };
+    const where = blk ? t('rk_sec', { s, b: blk }) : t('rk_whole', { s });
+    const keys = [...new Set(list.map(keyOf))].sort(keyCmp);
+    let k1, k2;
+    if (co) {
+      const has = list.filter(r => r.colli != null), tot = sum(has.map(r => r.colli)), av = has.length ? tot / has.length : 0;
+      k1 = `<div class="kpi hi"><span class="k">${esc(t('rk_avg_c'))}</span><span class="v num" style="color:${!has.length ? 'var(--muted)' : av >= T ? COL.done : COL.part}">${has.length ? num1(av) : '—'}</span><span class="s">${esc((has.length ? (av >= T ? t('rk_ok', { t: T }) : t('rk_low', { t: T })) + ' · ' : '') + where)}</span></div>`;
+      k2 = kpi(t('k_colli'), tot, '', t('k_colli_s', { n: has.length }));
+    } else {
+      const timed = list.filter(isTimed).map(dur);
+      k1 = kpi(t('rk_avg_t'), timed.length ? mmss(avg(timed)) : '—', '', where, true);
+      k2 = kpi(t('rk_locs'), list.length, '', t('rk_in', { n: keys.length }));
+    }
+    const per = keys.map(k => { const rs = list.filter(r => keyOf(r) === k); return { k, n: co ? sum(rs.map(r => r.colli || 0)) : rs.length }; });
+    const mx = Math.max(1, ...per.map(p => p.n));
+    const days = per.length ? `<div class="rk-days">${per.map(p => `<div><span>${esc(keyLabel(p.k))}</span><span class="tk"><i style="width:${(p.n / mx * 100).toFixed(1)}%;background:${co ? '#4fc3ff' : COL.done}"></i></span><b class="num">${p.n}</b></div>`).join('')}</div>` : `<p class="empty">${esc(t('an_empty'))}</p>`;
+    const head = co ? `<th>${esc(t('col_date'))}</th><th class="r">Colli</th>` : `<th>${esc(t('col_start'))}</th><th class="r">${esc(t('col_dur'))}</th>`;
+    const cell1 = r => (co ? `<td>${esc(ddmm(r))}</td><td class="r num" style="font-weight:700;color:${r.colli == null ? 'var(--muted)' : r.colli >= T ? COL.done : COL.part}">${r.colli == null ? '—' : r.colli}</td>`
+      : `<td class="num">${esc(ddmm(r))}${isTimed(r) ? ' ' + hhmm(r.start) : ''}</td><td class="r num">${isTimed(r) ? mmss(dur(r)) : '—'}</td>`);
+    openDlg(`<div class="dlg-head"><div><div class="rk-h"><h2>${esc(s)}</h2>${mddBtn('rk', esc(blk || t('all_opt')), { cls: 'rk', aria: t('rk_sec_aria') })}</div><span class="hint">${esc(t('detail_n', { n: list.length }))} · ${esc(selName(D))}</span></div>
         <button type="button" class="btn btn-sm" data-close aria-label="${esc(t('close'))}">✕</button></div>
       <div class="dlg-body">
-        <div class="legend-row" style="margin:0">${ST.map(st => `<span><i style="background:${COL[st]}"></i>${SYM[st]} ${esc(stName(st))}: ${cnt(st)}</span>`).join('')}<span><i style="background:${PICK_COL}"></i>Picker: ${list.filter(r => isPick(r.by)).length}</span></div>
-        ${list.length ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('col_start'))}</th><th class="r">${esc(t('col_dur'))}</th><th>${esc(t('status'))}</th><th>${esc(t('assigned'))}</th></tr></thead>
-          <tbody>${list.map(r => `<tr><td>${esc(isTimed(r) ? stampUI(r.start) : (r.date ? keyLabel(r.date) : dayLabel(r.day)))}</td><td class="r num">${isTimed(r) ? clk(dur(r)) : '—'}</td><td>${stPill(r.st)}</td><td>${byHTML(r.by)}</td></tr>`).join('')}</tbody></table></div>`
-          : `<p class="empty">${esc(t('an_empty'))}</p>`}
+        <div class="kpis">${k1}${k2}</div>
+        <div><span class="lbl">${esc(co ? t('rk_day_c') : t('rk_day_l'))}</span>${days}</div>
+        ${list.length ? `<div class="table-wrap"><table><thead><tr>${head}<th>${esc(t('status'))}</th><th>${esc(t('assigned'))}</th></tr></thead>
+          <tbody>${list.map(r => `<tr>${cell1(r)}<td>${stPill(r.st)}</td><td>${byHTML(r.by)}</td></tr>`).join('')}</tbody></table></div>` : ''}
       </div>
       <div class="dlg-foot"><button type="button" class="btn" data-close>${esc(t('close'))}</button></div>`);
   }
+
 
   /* ---------- Excel in ---------- */
   const DAY_KEYS = (() => {
@@ -2244,7 +2619,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     return null;
   }
   function headerMap(row) {
-    const m = { loc: -1, day: -1, date: -1, st: -1, by: -1, start: -1, end: -1, bulk: -1, pick: -1, colli: -1, fit: -1, safe: -1, full: -1 };
+    const m = { loc: -1, day: -1, date: -1, st: -1, by: -1, start: -1, end: -1, bulk: -1, pick: -1, colli: -1, fit: -1, safe: -1, full: -1, note: -1 };
     (row || []).forEach((cell, i) => {
       const k = fold(cell);
       const set = f => { if (m[f] < 0) m[f] = i; };
@@ -2261,6 +2636,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       else if (['sysfit', 'fit'].includes(k)) set('fit');
       else if (k === 'safety') set('safe');
       else if (['full', 'fullpallet', 'volle', 'cijela'].includes(k)) set('full');
+      else if (['note', 'notes', 'notitie', 'opmerking', 'biljeska', 'napomena', 'comment'].includes(k)) set('note');
     });
     return m;
   }
@@ -2290,7 +2666,8 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
         if (start == null || end == null) { start = null; end = null; }
         const day = normDay(get(r, 'day')) || (date ? dayOfIso(date) : '');
         out.push({ id: uid(), loc, day, date, st, by: normBy(get(r, 'by')), start, end,
-          bulk: normSec(get(r, 'bulk')), pick: normSec(get(r, 'pick')), colli: colliOf(get(r, 'colli')), fit: normYN(get(r, 'fit')), safe: normYN(get(r, 'safe')), full: normYN(get(r, 'full')) === 'yes' });
+          bulk: normSec(get(r, 'bulk')), pick: normSec(get(r, 'pick')), colli: colliOf(get(r, 'colli')), fit: normYN(get(r, 'fit')), safe: normYN(get(r, 'safe')), full: normYN(get(r, 'full')) === 'yes',
+          note: String(get(r, 'note') == null ? '' : get(r, 'note')).trim().slice(0, 500) });
       }
     });
     return { rows: out, skipped };
@@ -2335,14 +2712,14 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
     const ws = XLSX.utils.aoa_to_sheet([HEAD].concat(out.map(r => [
       r.loc, r.day || null, null, XL[r.st], r.by,
       isTimed(r) ? stampXL(r.start) : null, isTimed(r) ? stampXL(r.end) : null, isTimed(r) ? clk(dur(r)) : null,
-      r.bulk || null, r.pick || null, r.colli != null ? r.colli : null, YN_XL[r.fit] || null, YN_XL[r.safe] || null, r.full ? 'Yes' : null
+      r.bulk || null, r.pick || null, r.colli != null ? r.colli : null, YN_XL[r.fit] || null, YN_XL[r.safe] || null, r.full ? 'Yes' : null, r.note || null
     ])));
     out.forEach((r, i) => {                       // Date as a real Excel date, shown as dd-mm-yyyy
       if (!r.date) return;
       const [y, m, d] = isoParts(r.date);
       ws[XLSX.utils.encode_cell({ r: i + 1, c: 2 })] = { t: 'n', v: (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5, z: 'dd-mm-yyyy' };
     });
-    ws['!cols'] = [{ wch: 13 }, { wch: 11 }, { wch: 11 }, { wch: 12 }, { wch: 9 }, { wch: 20 }, { wch: 20 }, { wch: 10 }, { wch: 7 }, { wch: 8 }, { wch: 7 }, { wch: 8 }, { wch: 8 }, { wch: 6 }];
+    ws['!cols'] = [{ wch: 13 }, { wch: 11 }, { wch: 11 }, { wch: 12 }, { wch: 9 }, { wch: 20 }, { wch: 20 }, { wch: 10 }, { wch: 7 }, { wch: 8 }, { wch: 7 }, { wch: 8 }, { wch: 8 }, { wch: 6 }, { wch: 30 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Log');
     const f = fileName();
@@ -2352,6 +2729,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
 
   /* ---------- events ---------- */
   document.addEventListener('click', e => {
+    if (mddOpenId && !(e.target.closest && e.target.closest('.mdd') === mddBox(mddOpenId))) mddClose();   // a tap anywhere else closes a list
     if (e.target.closest('[data-close]')) { closeDlg(); return; }
     const el = e.target.closest('[data-act]');
     if (!el) return;
@@ -2371,7 +2749,29 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       case 'save': saveXlsx(); break;
       case 'reset': askReset(); break;
       case 'resetok': doReset(); break;
-      case 'sec': openPop({ sec: el.dataset.s }); break;
+      case 'sec': openPop({ sec: el.dataset.s, bulk: el.dataset.s.slice(1), pick: el.dataset.s.slice(1) }); break;   // the rack is filled in for Bulk and Picking
+      case 'mdd': if (mddOpenId === el.dataset.id) mddClose(); else mddShow(el.dataset.id); break;
+      case 'mddpick': mddPick(el.dataset.id, v); break;
+      case 'model': if (v === '1' || v === '2') { ui.model = v; store(); renderAn(); } break;
+      case 'task': taskDlg(el.dataset.id, false); break;
+      case 'tedit': taskDlg(el.dataset.id, !ed); break;
+      case 'esave': taskSave(); break;
+      case 'eby':
+        if (ed) {
+          const r0 = rows.find(x => x.id === ed.id);
+          ed.by = v === 'System' ? 'System' : (r0 && isPick(r0.by) ? r0.by : 'Picker');      // a picker number stays
+          dlg.querySelectorAll('[data-act="eby"]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === 'System' ? ed.by === 'System' : ed.by !== 'System')));
+        }
+        break;
+      case 'eyn':
+        if (ed && (el.dataset.k === 'fit' || el.dataset.k === 'safe')) {
+          const k = el.dataset.k;
+          ed[k] = ed[k] === v ? null : ynOf(v);
+          el.parentNode.querySelectorAll('button').forEach(b => { const on = b.dataset.v === ed[k]; b.setAttribute('aria-pressed', String(on)); b.querySelector('i').textContent = on ? (b.dataset.v === 'yes' ? '✓' : '✕') : ''; });
+        }
+        break;
+      case 'efull': if (ed) { ed.full = !ed.full; el.setAttribute('aria-pressed', String(ed.full)); el.querySelector('i').textContent = ed.full ? '✓' : ''; routeUpd(); } break;
+      case 'est': if (ed && ST.includes(v)) { ed.st = v; dlg.querySelectorAll('[data-act="est"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); } break;
       case 'popcancel': cancelPop(); break;
       case 'by':
         if (pop) {
@@ -2421,7 +2821,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       }
       case 'st': addEntry(v); break;
       case 'del': removeRow(el.dataset.id); break;
-      case 'day': anWeek = weekOfKey(v); anDow = dowOfKey(v); renderAn(); window.scrollTo(0, 0); break;   // a day in a table: that week and that day
+      case 'day': anWeeks = [weekOfKey(v)]; anDows = dowOfKey(v) === '*' ? '*' : [dowOfKey(v)]; renderAn(); window.scrollTo(0, 0); break;   // a day in a table: that week and that day
       case 'csort':
         ui.coSort = ui.coSort.k === v ? { k: v, d: -ui.coSort.d } : { k: v, d: v === 'name' ? 1 : -1 };
         store(); renderAn(); break;
@@ -2433,7 +2833,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       case 'tsort':
         ui.tblSort = ui.tblSort.k === v ? { k: v, d: -ui.tblSort.d } : { k: v, d: v === 'k' ? 1 : -1 };
         store(); renderAn(); break;
-      case 'dsec': sectorDlg(el.dataset.s); break;
+      case 'dsec': sectorDlg(el.dataset.s, el.dataset.m); break;
       case 'toastact': if (toastAct) { const f = toastAct; toastAct = null; $('toast').hidden = true; f(); } break;
     }
   });
@@ -2445,16 +2845,14 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   document.addEventListener('input', e => {
     if (e.target.id === 'fName') { e.target.classList.remove('invalid'); const m = $('nameMsg'); if (m) m.textContent = ''; }
     if (e.target.id === 'cfgT' || e.target.id === 'cfgH' || e.target.id === 'cfgC') readCfg();
-    if (e.target.id === 'pBulk' || e.target.id === 'pPick' || e.target.id === 'pColli') popInput(e.target);
+    if (e.target.id === 'pColli') popInput(e.target);
+    if (e.target.classList && e.target.classList.contains('oth')) othInput(e.target);
+    if (e.target.id === 'eColli' && ed) ed.colli = colliOf(e.target.value);
+    if (e.target.id === 'eNote' && ed) ed.note = e.target.value.slice(0, 500);
     if (e.target.id === 'trRng') trSeek(+e.target.value);
   });
   document.addEventListener('change', e => {
     if (e.target.id === 'fFile') readFile(e.target.files && e.target.files[0]);
-    if (e.target.id === 'anWeek') { anWeek = e.target.value; renderAn(); }           // the weekday stays if that week has it
-    if (e.target.id === 'anDow') { anDow = e.target.value === '*' ? '*' : +e.target.value; renderAn(); }
-    if (e.target.id === 'trDay') { trKey = e.target.value; renderAn(); }
-    if ((e.target.id === 'pBulk' || e.target.id === 'pPick') && /^\d$/.test(e.target.value)) { e.target.value = '0' + e.target.value; popInput(e.target); }   // 9 → 09
-    if (e.target.id === 'pBulkB' || e.target.id === 'pPickB') popInput(e.target);
   });
   document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('#drop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
   document.addEventListener('dragleave', e => { const d = e.target.closest && e.target.closest('#drop'); if (d) d.classList.remove('over'); });

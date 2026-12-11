@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020602">
+<title>WSK Toolbox · Forklift routes [2]</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icons/favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<!--
+  WSK Toolbox · FORKLIFT ROUTES [2] — routes on the floor plan of halls 1–3 (sectors D09–D60). [1] is index.html (WSK model A–S).
+
+  The driver types, scans or imports locations (D20-013-11, D2001311, D20-013 or a block D20-1); the first one is
+  where the truck is now. The page shows the shortest order to drive them, or the order as typed — the driver chooses.
+
+  Warehouse: the floor plan of halls 1–3 (core/plan.js, the same plan as Training and Heat map). The truck drives only
+  where the plan has lanes, corridors and the passage; a distance is the shortest way over that network, in metres.
+  Shortest order: every order tried (Held–Karp) up to 16 points; above that nearest neighbour + 2-opt + or-opt with restarts.
+
+  Toolbox: core/bridge.js (data-app="route") signs in, sets the language chosen at sign-in, plays the opening and puts the
+  user chip + ≡ menu in .tb-right. The state (list, choice, zoom, measures, language) is saved under WSKApps.K.route2 and
+  copied into the master Excel: AppData (route/state2) and the measures into Settings Route2BlockM, Route2AislePitchM,
+  Route2CorridorM (core/apps.js). [1] [2] at the top: route/plan-switch.js.
+-->
+<style>
+@font-face { font-family: "JetBrains Mono"; src: url("../fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "VT323"; src: url("../fonts/VT323.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+
+/* ===== WSK Matrix theme (same tokens as g4row.github.io/wsk, the Sector check and Forklift routes) ===== */
+:root {
+  color-scheme: dark;
+  --accent: #00ff41; --accent-soft: #b6ffc8;
+  --bg: #020602; --panel: #030c05; --hover: #062b11;
+  --line: #1f7a3a; --line-dim: #0f4d22;
+  --text: #b6ffc8; --soft: #a6f0bb; --muted: #5fd47f; --white: #e6ffec;
+  --danger: #ff6b5e; --warn: #ffd23f;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display: VT323, "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { background: var(--bg); }
+body { color: var(--text); font-family: var(--mono); font-size: 15px; line-height: 1.55; min-height: 100vh; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 3000;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0, rgba(0,0,0,.2) 1px, transparent 1px, transparent 3px); }
+button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+::selection { background: var(--accent); color: var(--bg); }
+.hint { font-size: 13px; color: var(--muted); }
+.lbl { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+.msg { font-size: 14px; color: var(--danger); }
+.msg.ok { color: var(--accent); }
+.msg:empty { display: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px;
+  background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 0;
+  font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .04em; cursor: pointer; text-align: center; white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, color .15s ease; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; letter-spacing: .14em; min-height: 52px; }
+@media (hover: hover) {
+  .btn:hover { background: var(--hover); border-color: var(--accent); color: var(--white); }
+  .btn-primary:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--bg); }
+}
+.btn:active { background: var(--hover); }
+.btn-sm { min-height: 40px; padding: 6px 12px; font-size: 13px; }
+.btn.tog[aria-pressed="true"] { background: var(--hover); border-color: var(--accent); color: var(--accent); }
+.btn.tog[aria-pressed="true"]::before { content: "[x]"; }
+.btn.tog[aria-pressed="false"]::before { content: "[ ]"; color: var(--muted); }
+textarea, input[type="number"], input[type="text"] { width: 100%; background: #010401; color: var(--white); border: 1px solid var(--line); border-radius: 0; font-family: var(--mono); }
+textarea { min-height: 140px; padding: 10px 12px; font-size: 17px; line-height: 1.5; letter-spacing: .06em; text-transform: uppercase; resize: vertical; }
+input[type="number"] { min-height: 46px; padding: 8px 10px; font-size: 16px; }
+input[type="text"] { min-height: 48px; padding: 8px 12px; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; }
+textarea::placeholder, input::placeholder { color: #3f8f57; }
+textarea:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 14px rgba(0,255,65,.25); }
+
+/* ===== Top bar ===== */
+.topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); background: var(--bg); border-bottom: 1px solid var(--line-dim); }
+.brand { display: inline-flex; flex-direction: column; align-items: flex-start; font-family: var(--display); font-size: 30px; line-height: .85; color: var(--white); text-shadow: 0 0 10px rgba(0,255,65,.35); }
+.brand span { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--muted); text-shadow: none; margin-top: 3px; }
+.lang-mini { display: grid; grid-template-columns: repeat(3, minmax(40px, 1fr)); border: 1px solid var(--line-dim); flex: none; }
+.lang-mini button { min-height: 38px; padding: 0 6px; background: transparent; border: 0; color: #8fe8a8; font-family: var(--mono); font-size: 12px; cursor: pointer; }
+.lang-mini button + button { border-left: 1px solid var(--line-dim); }
+.lang-mini button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 700; }
+
+/* ===== Page ===== */
+.wrap { width: min(1100px, 100%); margin: 0 auto; padding: 18px 14px 60px; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+.title { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 9vw, 3.2rem); line-height: 1; color: var(--accent); text-shadow: 0 0 14px rgba(0,255,65,.45); margin: 2px 0 14px; letter-spacing: .04em; }
+.box { border: 1px solid var(--line); background: rgba(3,12,5,.93); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.acts .btn { padding: 8px 6px; font-size: 13px; white-space: normal; }
+details.box { margin-top: 14px; padding: 0; gap: 0; }
+details.box summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 10px 16px; }
+details.box summary::-webkit-details-marker { display: none; }
+details.box summary::after { content: "[ + ]"; color: var(--muted); font-size: 13px; flex: none; }
+details.box[open] summary::after { content: "[ − ]"; }
+details.box summary .hint { flex: 1; text-align: right; }
+.inner { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.geo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 4px 16px 16px; }
+.geo label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--soft); line-height: 1.35; }
+.geo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px 16px; }
+@media (max-width: 560px) { .geo { grid-template-columns: 1fr; } }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.zoomer { display: grid; grid-template-columns: repeat(3, 46px); border: 1px solid var(--line); flex: none; }
+.zoomer button { min-height: 40px; background: transparent; border: 0; color: var(--text); font-family: var(--mono); font-size: 15px; cursor: pointer; }
+.zoomer button + button { border-left: 1px solid var(--line-dim); }
+.zoomer button:disabled { color: #2a5a37; cursor: default; }
+@media (hover: hover) { .zoomer button:not(:disabled):hover { background: var(--hover); color: var(--white); } }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2000; max-width: calc(100% - 32px); padding: 10px 16px;
+  background: var(--panel); border: 1px solid var(--accent); color: var(--white); font-size: 14px; box-shadow: 0 0 24px rgba(0,255,65,.2); }
+
+/* ===== Floor plan ===== */
+.map { border: 1px solid var(--line); background: #010401; overflow: auto; max-height: 78vh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.map svg { display: block; margin: 0 auto; -webkit-user-select: none; user-select: none; }
+.map .hall { fill: #010702; stroke: #1f7a3a; stroke-width: 1.6; }
+.map .floor { fill: rgba(31,122,58,.09); }
+.map .lane { fill: rgba(31,122,58,.05); }
+.map .lane.on { stroke: #00ff41; stroke-width: 1; stroke-dasharray: 3 3; }
+.map .gap { fill: #010702; }
+.map .pass { fill: rgba(77,163,255,.13); stroke: #4da3ff; stroke-width: 1; stroke-dasharray: 5 4; }
+.map .pass-t { fill: #8cc4ff; font: 700 9px var(--mono); letter-spacing: .18em; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.map .pass-a { fill: #4da3ff; }
+.map .door { fill: none; stroke: #5fd47f; stroke-width: 1; stroke-dasharray: 2 3; }
+.map .stub { fill: #020a04; stroke: #0f4d22; stroke-dasharray: 2 2; }
+.map .cell { fill: #031407; stroke: #0f4d22; stroke-width: 1; cursor: pointer; }
+.map .cell.odd { fill: #082a13; }
+.map .cell.room { fill: #04200d; stroke: #2f8a4a; }
+.map .cell.sela { stroke: #00ff41; fill: #0b3a19; }
+.map .cell.hitc { fill: #00ff41; stroke: #00ff41; }
+.map .cell.sel { fill: #00ff41; stroke: #00ff41; filter: drop-shadow(0 0 4px rgba(0,255,65,.9)); }
+.map .gl { fill: #3f8f57; font: 8px var(--mono); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.map .gl.big { font-size: 9px; fill: #8fe8a8; font-weight: 700; }
+.map .gl.dk { fill: #020602; font-weight: 700; }
+.map .gl.lt { fill: #e6ffec; }
+.map .chev { fill: #2f8a4a; pointer-events: none; }
+.map .snake { fill: none; stroke: #00ff41; stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 7 5; opacity: .45; pointer-events: none; animation: ants 1.4s linear infinite; }
+@keyframes ants { to { stroke-dashoffset: -12; } }
+.map .code { fill: #00ff41; font: 700 10px var(--mono); text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: #010702; stroke-width: 3.5px; stroke-linejoin: round; }
+.map .code.end { fill: #2f8a4a; font-weight: 400; font-size: 8.5px; }
+.map .code.on { fill: #e6ffec; }
+.map .hit { fill: transparent; cursor: pointer; }
+.map .cnt { fill: #ffd23f; font: 700 8.5px var(--mono); dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: #010702; stroke-width: 3px; }
+.map .ann { fill: #5fd47f; font: 9px var(--mono); letter-spacing: .14em; }
+.map .ann.big { fill: #a6f0bb; font-size: 10px; font-weight: 700; letter-spacing: .16em; dominant-baseline: central; }
+.map .path { fill: none; stroke: #00ff41; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(0,255,65,.85)); pointer-events: none; }
+.map .path.typed { stroke: var(--warn); filter: drop-shadow(0 0 3px rgba(255,210,63,.7)); }
+.map .path.draw { animation: draw 1.6s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.map .mk { pointer-events: none; }
+.map .mk rect { fill: #020602; stroke: #00ff41; stroke-width: 1.6; }
+.map .mk text { fill: var(--white); font: 700 9px var(--mono); text-anchor: middle; dominant-baseline: central; }
+.map .mk.start rect { fill: #00ff41; }
+.map .mk.start text { fill: #020602; }
+.map .mk.end rect { stroke: var(--warn); stroke-width: 2.2; }
+.map .truck { fill: var(--white); filter: drop-shadow(0 0 4px #00ff41); }
+
+/* ===== Opening (matrix rain) ===== */
+@media (prefers-reduced-motion: reduce) { .map .snake { animation: none; } .map .path.draw { animation: none; stroke-dashoffset: 0 !important; } }
+@media (max-height: 560px) { .title { display: none; } }
+.out { margin-top: 22px; }
+.seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); margin-bottom: 14px; }
+.seg button { min-height: 50px; padding: 6px 8px; background: transparent; border: 0; color: var(--soft); font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 700; }
+.sum { margin: 0 0 14px; color: var(--white); font-size: 14px; line-height: 1.6; }
+.sum b { color: var(--accent); font-weight: 500; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-bottom: 20px; }
+@media (min-width: 700px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stat .k { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+.stat .v { font-family: var(--display); font-size: 46px; line-height: 1; color: var(--white); }
+.stat .v small { font-size: 22px; color: var(--muted); margin-left: 4px; }
+.stat.on .k { color: var(--accent); }
+.stat.on .v, .stat .v.ok { color: var(--accent); text-shadow: 0 0 12px rgba(0,255,65,.35); }
+#stTyped.on .k, #stTyped.on .v { color: var(--warn); text-shadow: 0 0 12px rgba(255,210,63,.3); }
+.list { list-style: none; border: 1px solid var(--line); margin-top: 22px; }
+.list li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 10px 12px; border-top: 1px solid var(--line-dim); }
+.list li:first-child { border-top: 0; }
+.list .no { font-family: var(--display); font-size: 26px; line-height: 1; color: var(--accent); }
+.list .code { font-size: 17px; letter-spacing: .08em; color: var(--white); }
+.list .meta { grid-column: 2; font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+.list .dm { grid-column: 3; grid-row: 1 / span 2; text-align: right; font-size: 14px; color: var(--soft); }
+.list .dm small { display: block; font-size: 11px; color: var(--muted); }
+.list .tag { margin-left: 8px; font-size: 10px; letter-spacing: .14em; padding: 1px 6px; border: 1px solid var(--accent); color: var(--accent); vertical-align: 2px; }
+.list .tag.end { border-color: var(--warn); color: var(--warn); }
+@media print { .topbar, .acts, details, .seg, .bar .zoomer, body::after { display: none !important; } .map { max-height: none; overflow: visible; } }
+/* [1] [2]: which floor plan (route/plan-switch.js) */
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 14px; }
+.title-row .title { margin: 0; min-width: 0; }
+.plan-sw { display: grid; grid-template-columns: repeat(2, 54px); border: 1px solid var(--line); flex: none; }
+.plan-sw button { min-height: 44px; padding: 0; background: transparent; border: 0; color: var(--soft); font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .02em; cursor: pointer; }
+.plan-sw button + button { border-left: 1px solid var(--line); }
+.plan-sw button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.plan-sw button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.out { scroll-margin-top: 64px; }
+</style>
+<script src="../core/schema.js"></script>
+<script src="../core/store.js"></script>
+<script src="../core/apps.js"></script>
+<script src="../core/rain.js"></script>
+<script src="../core/menu.js"></script>
+<script src="../core/bridge.js" data-app="route"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">WSK<span>FORKLIFT_ROUTES</span></div>
+  <div class="lang-mini" role="group" aria-label="Language" id="langs">
+    <button type="button" data-l="en">EN</button><button type="button" data-l="nl">NL</button><button type="button" data-l="hr">HR</button>
+  </div>
+  <div class="tb-right"></div>
+</header>
+
+<main class="wrap">
+  <div class="title-row">
+    <h1 class="title">[ <span data-i="title"></span> ]</h1>
+    <div class="plan-sw" id="planSw" role="group"><button type="button" data-plan="1">[1]</button><button type="button" data-plan="2">[2]</button></div>
+  </div>
+
+  <section class="box">
+    <label class="lbl" for="locs" data-i="locs"></label>
+    <textarea id="locs" rows="6" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="D20-013-11&#10;D52-004-21&#10;D09-005-11"></textarea>
+    <p class="hint" data-i="hint"></p>
+    <div class="acts">
+      <button type="button" class="btn" id="imp" data-i="import"></button>
+      <button type="button" class="btn" id="sample" data-i="sample"></button>
+      <button type="button" class="btn" id="clr" data-i="clear"></button>
+    </div>
+    <input type="file" id="file" accept=".xlsx,.xlsm,.xls,.ods,.csv,.txt" hidden>
+    <button type="button" class="btn btn-primary" id="go" data-i="calc"></button>
+    <p class="msg" id="err" role="alert"></p>
+  </section>
+
+  <details class="box" id="geoBox">
+    <summary><span class="lbl" data-i="geo"></span></summary>
+    <div class="geo">
+      <label><span data-i="g_block"></span><input type="number" id="gBlock" min="0.5" max="20" step="0.1" inputmode="decimal"></label>
+      <label><span data-i="g_pitch"></span><input type="number" id="gPitch" min="2" max="20" step="0.1" inputmode="decimal"></label>
+      <label><span data-i="g_corr"></span><input type="number" id="gCorr" min="0.5" max="10" step="0.1" inputmode="decimal"></label>
+    </div>
+    <div class="geo-foot"><p class="hint" data-i="g_hint"></p><button type="button" class="btn btn-sm" id="gReset" data-i="g_reset"></button></div>
+  </details>
+
+  <section class="out" id="out" hidden>
+    <div class="seg" role="group" id="mode">
+      <button type="button" data-m="opt" data-i="m_opt"></button>
+      <button type="button" data-m="typed" data-i="m_typed"></button>
+    </div>
+    <p class="sum" id="sum" aria-live="polite"></p>
+    <div class="stats">
+      <div class="stat"><div class="k" data-i="s_n"></div><div class="v" id="sN"></div></div>
+      <div class="stat" id="stOpt"><div class="k" data-i="m_opt"></div><div class="v" id="sOpt"></div></div>
+      <div class="stat" id="stTyped"><div class="k" data-i="m_typed"></div><div class="v" id="sTyped"></div></div>
+      <div class="stat"><div class="k" data-i="s_saved"></div><div class="v ok" id="sSaved"></div></div>
+    </div>
+
+    <div class="bar"><span class="lbl" data-i="map"></span>
+      <div class="zoomer" role="group"><button type="button" id="zOut">−</button><button type="button" id="zFit">⤢</button><button type="button" id="zIn">+</button></div>
+    </div>
+    <div class="map" id="mapBox"></div>
+
+    <ol class="list" id="list"></ol>
+    <div class="bar" style="margin-top:10px;justify-content:flex-end"><button type="button" class="btn btn-sm" id="copy" data-i="copy"></button></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- ===== floor plan (shared with WSK · Heat map) ===== -->
+<script src="../core/plan.js"></script>
+
+<!-- ===== app ===== -->
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var WP = window.WSKPlan, p3 = WP.p3, esc = WP.esc;
+  var KEY = (window.WSKApps && WSKApps.K.route2) || 'wskt_route2_v1', EXACT_MAX = 16, ZOOMS = [1, 1.6, 2.5, 3.5, 5];
+  var LVLS = ['11', '12', '21', '22', '31', '41', 'A1', 'B1'];
+
+  /* ---------- texts ---------- */
+  var T = {
+    en: { title: 'ROUTES', locs: 'Locations', hint: 'One per line or separated by spaces. The first one is where the truck is now. Location D20-013-11, barcode D2001311, D20-013, or a whole block D20-1.',
+      import: 'Import', sample: 'Example', clear: 'Clear', calc: '[ CALCULATE ROUTE ]',
+      need: 'Enter at least two locations.', bad: 'Unknown locations: {list}', dup: 'Duplicates removed: {n}', none: 'No locations in this file.',
+      geo: 'Measures', g_block: 'One block of 10 positions (-0x-) along the aisle (m)', g_pitch: 'Distance between the middles of two aisles (m)', g_corr: 'Last block to the middle of a corridor or the passage (m)',
+      g_hint: 'Saved in the master Excel (Settings). The map is drawn to these measures.', g_reset: 'Default',
+      m_opt: 'Optimised', m_typed: 'Typed order', s_n: 'Locations', s_saved: 'Saved',
+      sum_opt: 'Start {s} · {n} locations · {d} m.', sum_typed: 'Start {s} · {n} locations · {d} m in the typed order.',
+      exact: 'Shortest possible route.', approx: 'More than {n} points: the route is near-shortest.', longer: '{d} m longer than the optimised route.',
+      map: 'Map', copy: 'Copy order', copied: 'Order copied.', z_out: 'Zoom out', z_fit: 'Whole map', z_in: 'Zoom in',
+      end: 'END', hall: 'HALL {n}', pass: 'PASSAGE', left: 'left', right: 'right', room: 'small hall', block: 'block {b}', whole: 'whole block' },
+    nl: { title: 'ROUTES', locs: 'Locaties', hint: 'Eén per regel of gescheiden door spaties. De eerste is waar de truck nu staat. Locatie D20-013-11, barcode D2001311, D20-013, of een heel blok D20-1.',
+      import: 'Importeren', sample: 'Voorbeeld', clear: 'Wissen', calc: '[ ROUTE BEREKENEN ]',
+      need: 'Voer minstens twee locaties in.', bad: 'Onbekende locaties: {list}', dup: 'Dubbele verwijderd: {n}', none: 'Geen locaties in dit bestand.',
+      geo: 'Maten', g_block: 'Eén blok van 10 posities (-0x-) langs het gangpad (m)', g_pitch: 'Afstand tussen de middens van twee gangpaden (m)', g_corr: 'Laatste blok tot het midden van een dwarsgang of de doorgang (m)',
+      g_hint: 'Opgeslagen in de master Excel (Settings). De kaart wordt op deze maten getekend.', g_reset: 'Standaard',
+      m_opt: 'Geoptimaliseerd', m_typed: 'Ingevoerde volgorde', s_n: 'Locaties', s_saved: 'Bespaard',
+      sum_opt: 'Start {s} · {n} locaties · {d} m.', sum_typed: 'Start {s} · {n} locaties · {d} m in de ingevoerde volgorde.',
+      exact: 'Kortst mogelijke route.', approx: 'Meer dan {n} punten: de route is bijna de kortste.', longer: '{d} m langer dan de geoptimaliseerde route.',
+      map: 'Kaart', copy: 'Volgorde kopiëren', copied: 'Volgorde gekopieerd.', z_out: 'Uitzoomen', z_fit: 'Hele kaart', z_in: 'Inzoomen',
+      end: 'EINDE', hall: 'HAL {n}', pass: 'DOORGANG', left: 'links', right: 'rechts', room: 'kleine hal', block: 'blok {b}', whole: 'heel blok' },
+    hr: { title: 'RUTE', locs: 'Lokacije', hint: 'Jedna po retku ili odvojene razmakom. Prva je mjesto gdje viličar sada stoji. Lokacija D20-013-11, barkod D2001311, D20-013 ili cijeli blok D20-1.',
+      import: 'Uvezi', sample: 'Primjer', clear: 'Očisti', calc: '[ IZRAČUNAJ RUTU ]',
+      need: 'Upiši barem dvije lokacije.', bad: 'Nepoznate lokacije: {list}', dup: 'Dvostruke uklonjene: {n}', none: 'U datoteci nema lokacija.',
+      geo: 'Mjere', g_block: 'Jedan blok od 10 pozicija (-0x-) uz stalažu (m)', g_pitch: 'Razmak između sredina dviju stalaža (m)', g_corr: 'Od zadnjeg bloka do sredine hodnika ili prolaza (m)',
+      g_hint: 'Sprema se u master Excel (Settings). Karta se crta po ovim mjerama.', g_reset: 'Zadano',
+      m_opt: 'Optimizirano', m_typed: 'Upisani redoslijed', s_n: 'Lokacije', s_saved: 'Ušteda',
+      sum_opt: 'Start {s} · {n} lokacija · {d} m.', sum_typed: 'Start {s} · {n} lokacija · {d} m upisanim redoslijedom.',
+      exact: 'Najkraća moguća ruta.', approx: 'Više od {n} točaka: ruta je skoro najkraća.', longer: '{d} m duže od optimizirane rute.',
+      map: 'Karta', copy: 'Kopiraj redoslijed', copied: 'Redoslijed kopiran.', z_out: 'Smanji', z_fit: 'Cijela karta', z_in: 'Povećaj',
+      end: 'KRAJ', hall: 'HALA {n}', pass: 'PROLAZ', left: 'lijevo', right: 'desno', room: 'mala hala', block: 'blok {b}', whole: 'cijeli blok' },
+    pl: { title: 'TRASY', locs: 'Lokalizacje', hint: 'Jedna w wierszu lub oddzielone spacją. Pierwsza to miejsce, gdzie teraz stoi wózek. Lokalizacja D20-013-11, kod kreskowy D2001311, D20-013 albo cały blok D20-1.',
+      import: 'Importuj', sample: 'Przykład', clear: 'Wyczyść', calc: '[ OBLICZ TRASĘ ]',
+      need: 'Wpisz co najmniej dwie lokalizacje.', bad: 'Nieznane lokalizacje: {list}', dup: 'Usunięto duplikaty: {n}', none: 'Brak lokalizacji w tym pliku.',
+      geo: 'Wymiary', g_block: 'Jeden blok 10 pozycji (-0x-) wzdłuż alejki (m)', g_pitch: 'Odległość między środkami dwóch alejek (m)', g_corr: 'Od ostatniego bloku do środka korytarza lub przejścia (m)',
+      g_hint: 'Zapisywane w master Excelu (Settings). Mapa jest rysowana według tych wymiarów.', g_reset: 'Domyślne',
+      m_opt: 'Zoptymalizowana', m_typed: 'Wpisana kolejność', s_n: 'Lokalizacje', s_saved: 'Oszczędność',
+      sum_opt: 'Start {s} · lokalizacje: {n} · {d} m.', sum_typed: 'Start {s} · lokalizacje: {n} · {d} m we wpisanej kolejności.',
+      exact: 'Najkrótsza możliwa trasa.', approx: 'Ponad {n} punktów: trasa jest prawie najkrótsza.', longer: 'O {d} m dłuższa niż trasa zoptymalizowana.',
+      map: 'Mapa', copy: 'Kopiuj kolejność', copied: 'Skopiowano kolejność.', z_out: 'Pomniejsz', z_fit: 'Cała mapa', z_in: 'Powiększ',
+      end: 'KONIEC', hall: 'HALA {n}', pass: 'PRZEJŚCIE', left: 'lewo', right: 'prawo', room: 'mała hala', block: 'blok {b}', whole: 'cały blok' },
+    pt: { title: 'ROTAS', locs: 'Localizações', hint: 'Uma por linha ou separadas por espaços. A primeira é onde o empilhador está agora. Localização D20-013-11, código de barras D2001311, D20-013 ou um bloco inteiro D20-1.',
+      import: 'Importar', sample: 'Exemplo', clear: 'Limpar', calc: '[ CALCULAR ROTA ]',
+      need: 'Introduza pelo menos duas localizações.', bad: 'Localizações desconhecidas: {list}', dup: 'Duplicados removidos: {n}', none: 'Sem localizações neste ficheiro.',
+      geo: 'Medidas', g_block: 'Um bloco de 10 posições (-0x-) ao longo do corredor (m)', g_pitch: 'Distância entre os centros de dois corredores (m)', g_corr: 'Do último bloco ao centro do corredor transversal ou da passagem (m)',
+      g_hint: 'Guardado no Excel mestre (Settings). O mapa é desenhado com estas medidas.', g_reset: 'Padrão',
+      m_opt: 'Otimizada', m_typed: 'Ordem introduzida', s_n: 'Localizações', s_saved: 'Poupança',
+      sum_opt: 'Início {s} · {n} localizações · {d} m.', sum_typed: 'Início {s} · {n} localizações · {d} m na ordem introduzida.',
+      exact: 'A rota mais curta possível.', approx: 'Mais de {n} pontos: a rota é quase a mais curta.', longer: '{d} m mais longa do que a rota otimizada.',
+      map: 'Mapa', copy: 'Copiar ordem', copied: 'Ordem copiada.', z_out: 'Reduzir', z_fit: 'Mapa inteiro', z_in: 'Ampliar',
+      end: 'FIM', hall: 'PAVILHÃO {n}', pass: 'PASSAGEM', left: 'esquerda', right: 'direita', room: 'pavilhão pequeno', block: 'bloco {b}', whole: 'bloco inteiro' },
+    et: { title: 'MARSRUUDID', locs: 'Asukohad', hint: 'Üks rea kohta või tühikuga eraldatud. Esimene on koht, kus tõstuk praegu on. Asukoht D20-013-11, vöötkood D2001311, D20-013 või terve plokk D20-1.',
+      import: 'Impordi', sample: 'Näide', clear: 'Tühjenda', calc: '[ ARVUTA MARSRUUT ]',
+      need: 'Sisesta vähemalt kaks asukohta.', bad: 'Tundmatud asukohad: {list}', dup: 'Eemaldatud topelt: {n}', none: 'Selles failis pole asukohti.',
+      geo: 'Mõõdud', g_block: 'Üks 10 positsiooni plokk (-0x-) piki vahekäiku (m)', g_pitch: 'Kahe vahekäigu keskkohtade vahe (m)', g_corr: 'Viimasest plokist koridori või läbipääsu keskele (m)',
+      g_hint: 'Salvestatakse master Excelisse (Settings). Kaart joonistatakse nende mõõtude järgi.', g_reset: 'Vaikimisi',
+      m_opt: 'Optimeeritud', m_typed: 'Sisestatud järjekord', s_n: 'Asukohad', s_saved: 'Sääst',
+      sum_opt: 'Algus {s} · {n} asukohta · {d} m.', sum_typed: 'Algus {s} · {n} asukohta · {d} m sisestatud järjekorras.',
+      exact: 'Lühim võimalik marsruut.', approx: 'Üle {n} punkti: marsruut on peaaegu lühim.', longer: '{d} m pikem kui optimeeritud marsruut.',
+      map: 'Kaart', copy: 'Kopeeri järjekord', copied: 'Järjekord kopeeritud.', z_out: 'Vähenda', z_fit: 'Kogu kaart', z_in: 'Suurenda',
+      end: 'LÕPP', hall: 'HALL {n}', pass: 'LÄBIPÄÄS', left: 'vasak', right: 'parem', room: 'väike hall', block: 'plokk {b}', whole: 'terve plokk' },
+    es: { title: 'RUTAS', locs: 'Ubicaciones', hint: 'Una por línea o separadas por espacios. La primera es donde está ahora la carretilla. Ubicación D20-013-11, código de barras D2001311, D20-013 o un bloque entero D20-1.',
+      import: 'Importar', sample: 'Ejemplo', clear: 'Borrar', calc: '[ CALCULAR RUTA ]',
+      need: 'Introduce al menos dos ubicaciones.', bad: 'Ubicaciones desconocidas: {list}', dup: 'Duplicados eliminados: {n}', none: 'No hay ubicaciones en este archivo.',
+      geo: 'Medidas', g_block: 'Un bloque de 10 posiciones (-0x-) a lo largo del pasillo (m)', g_pitch: 'Distancia entre los centros de dos pasillos (m)', g_corr: 'Del último bloque al centro del pasillo transversal o del paso (m)',
+      g_hint: 'Se guarda en el Excel maestro (Settings). El mapa se dibuja con estas medidas.', g_reset: 'Predeterminado',
+      m_opt: 'Optimizada', m_typed: 'Orden escrito', s_n: 'Ubicaciones', s_saved: 'Ahorro',
+      sum_opt: 'Inicio {s} · {n} ubicaciones · {d} m.', sum_typed: 'Inicio {s} · {n} ubicaciones · {d} m en el orden escrito.',
+      exact: 'La ruta más corta posible.', approx: 'Más de {n} puntos: la ruta es casi la más corta.', longer: '{d} m más larga que la ruta optimizada.',
+      map: 'Mapa', copy: 'Copiar orden', copied: 'Orden copiado.', z_out: 'Alejar', z_fit: 'Mapa entero', z_in: 'Acercar',
+      end: 'FIN', hall: 'NAVE {n}', pass: 'PASO', left: 'izquierda', right: 'derecha', room: 'nave pequeña', block: 'bloque {b}', whole: 'bloque entero' },
+    it: { title: 'PERCORSI', locs: 'Ubicazioni', hint: 'Una per riga o separate da spazi. La prima è dove si trova ora il carrello. Ubicazione D20-013-11, codice a barre D2001311, D20-013 o un blocco intero D20-1.',
+      import: 'Importa', sample: 'Esempio', clear: 'Pulisci', calc: '[ CALCOLA PERCORSO ]',
+      need: 'Inserisci almeno due ubicazioni.', bad: 'Ubicazioni sconosciute: {list}', dup: 'Duplicati rimossi: {n}', none: 'Nessuna ubicazione in questo file.',
+      geo: 'Misure', g_block: 'Un blocco di 10 posizioni (-0x-) lungo la corsia (m)', g_pitch: 'Distanza tra i centri di due corsie (m)', g_corr: 'Dall’ultimo blocco al centro del corridoio o del passaggio (m)',
+      g_hint: 'Salvato nel master Excel (Settings). La mappa è disegnata con queste misure.', g_reset: 'Predefinito',
+      m_opt: 'Ottimizzato', m_typed: 'Ordine inserito', s_n: 'Ubicazioni', s_saved: 'Risparmio',
+      sum_opt: 'Partenza {s} · {n} ubicazioni · {d} m.', sum_typed: 'Partenza {s} · {n} ubicazioni · {d} m nell’ordine inserito.',
+      exact: 'Il percorso più breve possibile.', approx: 'Oltre {n} punti: il percorso è quasi il più breve.', longer: '{d} m più lungo del percorso ottimizzato.',
+      map: 'Mappa', copy: 'Copia ordine', copied: 'Ordine copiato.', z_out: 'Riduci', z_fit: 'Mappa intera', z_in: 'Ingrandisci',
+      end: 'FINE', hall: 'CAPANNONE {n}', pass: 'PASSAGGIO', left: 'sinistra', right: 'destra', room: 'capannone piccolo', block: 'blocco {b}', whole: 'blocco intero' }
+  };
+
+  /* ---------- saved state ---------- */
+  var S = { lang: null, text: '', mode: 'opt', zoom: 0, geo: { block: WP.DEF.block, pitch: WP.DEF.pitch, corr: WP.DEF.corr } };
+  var LIM = { block: [0.5, 20], pitch: [2, 20], corr: [0.5, 10] };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      if (T[saved.lang]) S.lang = saved.lang;
+      if (typeof saved.text === 'string') S.text = saved.text;
+      if (saved.mode === 'typed') S.mode = 'typed';
+      if (saved.zoom >= 0 && saved.zoom < ZOOMS.length) S.zoom = saved.zoom | 0;
+      if (saved.geo) Object.keys(LIM).forEach(function (k) { var v = +saved.geo[k]; if (v >= LIM[k][0] && v <= LIM[k][1]) S.geo[k] = v; });
+    }
+  } catch (e) { /* first visit or storage blocked */ }
+  if (!S.lang) { var nav = (navigator.language || 'en').slice(0, 2).toLowerCase(); S.lang = T[nav] ? nav : 'en'; }
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* full or blocked */ } }
+  var PL = WP.build(S.geo);
+
+  function t(k, v) {
+    var s = (T[S.lang] && T[S.lang][k] != null) ? T[S.lang][k] : (T.en[k] != null ? T.en[k] : k);
+    if (v) s = s.replace(/\{(\w+)\}/g, function (m, p) { return v[p] != null ? v[p] : m; });
+    return s;
+  }
+  function fmt(n) { return Math.round(n).toLocaleString(S.lang === 'en' ? 'en-GB' : 'nl-NL'); }
+  var toastT = 0;
+  function toast(msg) { var el = $('toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 2600); }
+  function applyLang() {
+    document.documentElement.lang = S.lang;
+    document.querySelectorAll('[data-i]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i')); });
+    document.querySelectorAll('#langs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-l') === S.lang)); });
+    [['zOut', 'z_out'], ['zFit', 'z_fit'], ['zIn', 'z_in']].forEach(function (z) { $(z[0]).setAttribute('aria-label', t(z[1])); $(z[0]).title = t(z[1]); });
+  }
+
+  /* ---------- locations ---------- */
+  // a typed or imported code → stop, or null. Blocks (D20-1) go to the middle of the block.
+  function stopOf(tok, loose) {
+    var r = WP.read(tok, loose), a = r && PL.A[r.a];
+    if (!a) return null;
+    if (r.p != null) {
+      var g = WP.blockOf(a, r.p);
+      if (g < 0) return null;
+      return { code: a.id + '-' + p3(r.p) + (r.lvl ? '-' + r.lvl : ''), a: a, g: g, p: r.p, lvl: r.lvl || '', side: WP.sideOf(a, r.p) };
+    }
+    if (r.g != null && loose && a.blocks[r.g]) {
+      var all = WP.posList(a, r.g).all, mid = all.length ? all[Math.floor(all.length / 2)] : null;
+      if (mid == null && a.id !== 'D60') return null;
+      return { code: WP.blockName(a, r.g), a: a, g: r.g, p: mid == null ? 0 : mid, lvl: '', side: 'block' };
+    }
+    return null;
+  }
+  function parse(text) {
+    var seen = {}, stops = [], bad = [], dup = 0;
+    String(text || '').split(/[\s,;]+/).forEach(function (tok) {
+      if (!tok) return;
+      var s = stopOf(tok, true);
+      if (!s) { if (bad.indexOf(tok.toUpperCase()) < 0) bad.push(tok.toUpperCase()); return; }
+      if (seen[s.code]) { dup++; return; }
+      seen[s.code] = 1;
+      stops.push(s);
+    });
+    return { stops: stops, bad: bad, dup: dup };
+  }
+
+  /* ---------- shortest order ---------- */
+  function exact(D, n) {                                   // Held–Karp: start fixed at point 0, open end
+    var m = n - 1, FULL = 1 << m, dp = new Float64Array(FULL * m).fill(Infinity), par = new Int8Array(FULL * m).fill(-1), j, k;
+    for (j = 0; j < m; j++) dp[(1 << j) * m + j] = D[0][j + 1];
+    for (var mask = 1; mask < FULL; mask++) {
+      for (j = 0; j < m; j++) {
+        var cur = dp[mask * m + j];
+        if (cur === Infinity || !(mask & (1 << j))) continue;
+        var Dj = D[j + 1];
+        for (k = 0; k < m; k++) {
+          if (mask & (1 << k)) continue;
+          var nm = mask | (1 << k), v = cur + Dj[k + 1];
+          if (v < dp[nm * m + k]) { dp[nm * m + k] = v; par[nm * m + k] = j; }
+        }
+      }
+    }
+    var best = Infinity, bj = -1, last = (FULL - 1) * m;
+    for (j = 0; j < m; j++) if (dp[last + j] < best) { best = dp[last + j]; bj = j; }
+    var order = [], ms = FULL - 1;
+    while (bj >= 0) { order.push(bj + 1); var pj = par[ms * m + bj]; ms &= ~(1 << bj); bj = pj; }
+    order.push(0);
+    return order.reverse();
+  }
+  function pathCost(D, o) { var c = 0; for (var i = 1; i < o.length; i++) c += D[o[i - 1]][o[i]]; return c; }
+  function reverse(o, i, k) { while (i < k) { var x = o[i]; o[i] = o[k]; o[k] = x; i++; k--; } }
+  function improve(D, n, o) {                              // 2-opt + or-opt until nothing gets shorter
+    o = o.slice();
+    var better = true, pass = 0;
+    while (better && pass++ < 60) {
+      better = false;
+      for (var i = 1; i < n - 1; i++) {
+        for (var k2 = i + 1; k2 < n; k2++) {
+          var A = o[i - 1], B = o[i], C = o[k2], E = k2 + 1 < n ? o[k2 + 1] : -1;
+          if (D[A][C] - D[A][B] + (E >= 0 ? D[B][E] - D[C][E] : 0) < -1e-9) { reverse(o, i, k2); better = true; }
+        }
+      }
+      for (var len = 1; len <= 3; len++) {
+        for (i = 1; i + len <= n; i++) {
+          var s0 = o[i], s1 = o[i + len - 1], a0 = o[i - 1], b0 = i + len < n ? o[i + len] : -1;
+          var gain = D[a0][s0] + (b0 >= 0 ? D[s1][b0] - D[a0][b0] : 0);
+          var rest = o.slice(0, i).concat(o.slice(i + len)), bestP = -1, bestD = -1e-9;
+          for (var p = 1; p <= rest.length; p++) {
+            if (p === i) continue;
+            var u = rest[p - 1], w = p < rest.length ? rest[p] : -1;
+            var add = D[u][s0] + (w >= 0 ? D[s1][w] - D[u][w] : 0);
+            if (add - gain < bestD) { bestD = add - gain; bestP = p; }
+          }
+          if (bestP > 0) { o = rest.slice(0, bestP).concat(o.slice(i, i + len), rest.slice(bestP)); better = true; }
+        }
+      }
+    }
+    return o;
+  }
+  function heuristic(D, n) {                               // nearest neighbour + shuffled restarts, each improved
+    var used = new Uint8Array(n), o = [0], s, k;
+    used[0] = 1;
+    for (s = 1; s < n; s++) {
+      var a = o[o.length - 1], bk = -1, bd = Infinity;
+      for (k = 1; k < n; k++) if (!used[k] && D[a][k] < bd) { bd = D[a][k]; bk = k; }
+      o.push(bk); used[bk] = 1;
+    }
+    var best = improve(D, n, o), bestC = pathCost(D, best), tries = n <= 60 ? 12 : n <= 150 ? 4 : 1;
+    for (var r = 0; r < tries; r++) {
+      var q = o.slice(1);
+      for (var i = q.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = q[i]; q[i] = q[j]; q[j] = x; }
+      var c = improve(D, n, [0].concat(q)), cc = pathCost(D, c);
+      if (cc < bestC - 1e-9) { best = c; bestC = cc; }
+    }
+    return best;
+  }
+
+  /* both routes: optimised (stops at the same spot are one point) and as typed */
+  function solve(stops) {
+    var pts = [], at = {};
+    stops.forEach(function (s) {
+      var xy = s.a.at(s.p), key = xy[0].toFixed(2) + ':' + xy[1].toFixed(2);
+      if (!(key in at)) { at[key] = pts.length; pts.push({ x: xy[0], y: xy[1], stops: [] }); }
+      s.pi = at[key];
+      pts[at[key]].stops.push(s);
+    });
+    var net = WP.network(PL, pts.map(function (p) { return [p.x, p.y]; }));
+    var n = pts.length, D = net.D;
+    var isExact = n <= EXACT_MAX, order = n === 1 ? [0] : isExact ? exact(D, n) : heuristic(D, n);
+    var first = stops[0], opt = [], rank = { odd: 0, room: 0, one: 0, block: 0, even: 1 };
+    order.forEach(function (ix) {                           // at one spot: the start first, then the left side, then by level
+      pts[ix].stops.slice().sort(function (a, b) {
+        return (a === first ? -1 : b === first ? 1 : 0) || (rank[a.side] - rank[b.side]) || String(a.lvl).localeCompare(String(b.lvl), 'en', { numeric: true });
+      }).forEach(function (s) { opt.push(s); });
+    });
+    return { pts: pts, D: D, net: net, exact: isExact, opt: route(opt, D), typed: route(stops, D) };
+  }
+  function route(seq, D) {
+    var cum = 0, steps = seq.map(function (s, i) {
+      var leg = i ? D[seq[i - 1].pi][s.pi] : 0;
+      cum += leg;
+      return { s: s, leg: leg, cum: cum };
+    });
+    return { steps: steps, total: cum };
+  }
+
+  /* ---------- map ---------- */
+  var last = null, scaleNow = 1;
+  function fitScale() { return Math.max(3, Math.min(16, ($('mapBox').clientWidth - 2) / PL.VB[2])); }
+  function draw(res, r, typed) {
+    var s = fitScale() * ZOOMS[S.zoom], V = PL.VB;
+    scaleNow = s;
+    var X = function (x) { return (x - V[0]) * s; }, Y = function (y) { return (y - V[1]) * s; };
+    var pts = [], prev = -1, hits = {};
+    r.steps.forEach(function (st) {
+      hits[st.s.a.id + '|' + st.s.g] = 1;
+      var pi = st.s.pi;
+      if (pi === prev) return;
+      if (prev < 0) pts.push([X(res.pts[pi].x), Y(res.pts[pi].y)]);
+      else res.net.path(prev, pi).slice(1).forEach(function (q) { pts.push([X(q[0]), Y(q[1])]); });
+      prev = pi;
+    });
+    var d = pts.map(function (q, k) { return (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
+    var len = 0;
+    for (var i = 1; i < pts.length; i++) len += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]);
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // markers: one per spot, with every step number that stops there
+    var nums = {}, ord = [];
+    r.steps.forEach(function (st, k) { var pi = st.s.pi; if (!nums[pi]) { nums[pi] = []; ord.push(pi); } nums[pi].push(k + 1); });
+    var lastPi = r.steps[r.steps.length - 1].s.pi, firstPi = r.steps[0].s.pi;
+    var marks = ord.map(function (pi) {
+      var list = nums[pi];
+      return { x: res.pts[pi].x, y: res.pts[pi].y, lab: list.length > 2 ? list[0] + '…' + list[list.length - 1] : list.join(','),
+        cls: (pi === firstPi ? 'start' : '') + (pi === lastPi && r.steps.length > 1 ? ' end' : '') };
+    });
+    $('mapBox').innerHTML = WP.draw(PL, { s: s, hits: hits, marks: marks, labels: { hall: t('hall'), pass: t('pass') },
+      route: len > 0 ? { d: d, len: len, typed: typed, truck: !still, dur: Math.max(5, Math.min(24, r.total / 12)).toFixed(1) } : null });
+    $('zOut').disabled = S.zoom === 0; $('zIn').disabled = S.zoom === ZOOMS.length - 1;
+  }
+
+  /* ---------- result ---------- */
+  function sideTxt(s) {
+    if (s.side === 'room') return s.a.id === 'D60' ? t('hall', { n: 3 }).toLowerCase() : t('room');
+    if (s.side === 'block') return t('whole');
+    if (s.side === 'one') return '';
+    return s.side === 'odd' ? '◂ ' + t('left') : t('right') + ' ▸';
+  }
+  function show() {
+    var res = last;
+    if (!res) return;
+    var typed = S.mode === 'typed', r = typed ? res.typed : res.opt, n = r.steps.length;
+    var saved = res.typed.total > 0 ? Math.max(0, (res.typed.total - res.opt.total) / res.typed.total * 100) : 0;
+    document.querySelectorAll('#mode button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === S.mode)); });
+    var sum = esc(t(typed ? 'sum_typed' : 'sum_opt', { s: r.steps[0].s.code, n: n, d: fmt(r.total) })) + ' ';
+    if (typed) { var diff = res.typed.total - res.opt.total; if (diff >= 0.5) sum += '<b>' + esc(t('longer', { d: fmt(diff) })) + '</b>'; }
+    else sum += '<b>' + esc(res.exact ? t('exact') : t('approx', { n: EXACT_MAX })) + '</b>';
+    $('sum').innerHTML = sum;
+    $('sN').textContent = n;
+    $('sOpt').innerHTML = fmt(res.opt.total) + '<small>m</small>';
+    $('sTyped').innerHTML = fmt(res.typed.total) + '<small>m</small>';
+    $('sSaved').innerHTML = Math.round(saved) + '<small>%</small>';
+    $('stOpt').classList.toggle('on', !typed);
+    $('stTyped').classList.toggle('on', typed);
+    var html = [];
+    r.steps.forEach(function (st, k) {
+      var s = st.s, first = k === 0, end = k === n - 1, side = sideTxt(s);
+      var meta = [s.a.id, t('block', { b: WP.blockName(s.a, s.g) })];
+      if (side) meta.push(side);
+      if (s.lvl) meta.push('-' + s.lvl);
+      html.push('<li><span class="no">' + (k + 1) + '</span><span class="code">' + esc(s.code) +
+        (first ? '<span class="tag">START</span>' : end ? '<span class="tag end">' + esc(t('end')) + '</span>' : '') + '</span>' +
+        '<span class="dm">' + (first ? '' : '+' + fmt(st.leg) + ' m') + '<small>' + fmt(st.cum) + ' m</small></span>' +
+        '<span class="meta">' + esc(meta.join(' · ')) + '</span></li>');
+    });
+    $('list').innerHTML = html.join('');
+    $('out').hidden = false;
+    draw(res, r, typed);
+  }
+
+  function calc(scroll) {
+    var p = parse($('locs').value), msg = [];
+    S.text = $('locs').value; store();
+    if (p.bad.length) msg.push(t('bad', { list: p.bad.slice(0, 12).join(', ') + (p.bad.length > 12 ? ' …' : '') }));
+    if (p.dup) msg.push(t('dup', { n: p.dup }));
+    if (p.stops.length < 2) { msg.unshift(t('need')); $('err').textContent = msg.join(' · '); $('out').hidden = true; last = null; return; }
+    $('err').textContent = msg.join(' · ');
+    last = solve(p.stops);
+    show();
+    if (scroll) $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- controls ---------- */
+  $('langs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-l]');
+    if (!b) return;
+    S.lang = b.getAttribute('data-l'); store(); applyLang();
+    if (last) show(); else if ($('err').textContent) calc(false);
+  });
+  $('go').addEventListener('click', function () { calc(true); });
+  $('locs').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) calc(true); });
+  $('clr').addEventListener('click', function () {
+    $('locs').value = ''; $('err').textContent = ''; $('out').hidden = true; last = null;
+    S.text = ''; store(); $('locs').focus();
+  });
+  $('sample').addEventListener('click', function () {
+    var out = {}, list = [], ids = PL.ORDER, tries = 0;
+    while (list.length < 12 && tries++ < 500) {
+      var a = PL.A[ids[(Math.random() * ids.length) | 0]];
+      if (a.id === 'D60' && Math.random() < 0.7) continue;
+      var p = a.lo + ((Math.random() * (a.hi - a.lo + 1)) | 0);
+      if (!a.has(p)) continue;
+      var c = a.id + '-' + p3(p) + '-' + LVLS[(Math.random() * LVLS.length) | 0];
+      if (!out[c]) { out[c] = 1; list.push(c); }
+    }
+    $('locs').value = list.join('\n'); calc(true);
+  });
+  $('mode').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-m]');
+    if (!b || b.getAttribute('data-m') === S.mode) return;
+    S.mode = b.getAttribute('data-m'); store(); show();
+  });
+  function setZoom(z) {
+    var box = $('mapBox'), old = scaleNow, cx = (box.scrollLeft + box.clientWidth / 2) / old, cy = (box.scrollTop + box.clientHeight / 2) / old;
+    S.zoom = Math.max(0, Math.min(ZOOMS.length - 1, z)); store();
+    if (last) show();
+    box.scrollLeft = Math.max(0, cx * scaleNow - box.clientWidth / 2);
+    box.scrollTop = Math.max(0, cy * scaleNow - box.clientHeight / 2);
+  }
+  $('zOut').addEventListener('click', function () { setZoom(S.zoom - 1); });
+  $('zIn').addEventListener('click', function () { setZoom(S.zoom + 1); });
+  $('zFit').addEventListener('click', function () { setZoom(0); });
+  $('copy').addEventListener('click', function () {
+    if (!last) return;
+    var r = S.mode === 'typed' ? last.typed : last.opt;
+    var txt = r.steps.map(function (st) { return st.s.code; }).join('\n');
+    var fallback = function () {
+      var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(t('copied')); } catch (e) { /* nothing */ }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast(t('copied')); }, fallback);
+    else fallback();
+  });
+
+  // import: Excel (any sheet, any cell) or a CSV / text file; every cell that is a location is taken
+  $('imp').addEventListener('click', function () { $('file').value = ''; $('file').click(); });
+  $('file').addEventListener('change', function () {
+    var f = $('file').files && $('file').files[0];
+    if (!f) return;
+    var add = function (cells) {
+      var codes = cells.map(function (v) { var s = stopOf(v, false); return s ? s.code : null; }).filter(Boolean);
+      if (!codes.length) { $('err').textContent = t('none'); return; }
+      $('locs').value = ($('locs').value.trim() ? $('locs').value.trim() + '\n' : '') + codes.join('\n');
+      calc(true);
+    };
+    if (/\.(csv|txt)$/i.test(f.name) || !window.XLSX) { f.text().then(function (s) { add(s.split(/[\s,;]+/)); }, function () { $('err').textContent = t('none'); }); return; }
+    f.arrayBuffer().then(function (buf) {
+      var wb = XLSX.read(buf, { type: 'array' }), cells = [];
+      wb.SheetNames.forEach(function (name) {
+        XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: '' }).forEach(function (row) { row.forEach(function (v) { cells.push(v); }); });
+      });
+      add(cells);
+    }).catch(function () { $('err').textContent = t('none'); });
+  });
+
+  // measures
+  var GI = { block: 'gBlock', pitch: 'gPitch', corr: 'gCorr' };
+  function geoFill() { Object.keys(GI).forEach(function (k) { $(GI[k]).value = S.geo[k]; }); }
+  var geoT = 0;
+  Object.keys(GI).forEach(function (k) {
+    $(GI[k]).addEventListener('input', function () {
+      var v = parseFloat(String(this.value).replace(',', '.'));
+      if (!(v >= LIM[k][0] && v <= LIM[k][1])) return;
+      S.geo[k] = v; store();
+      clearTimeout(geoT); geoT = setTimeout(function () { PL = WP.build(S.geo); if (last) calc(false); }, 300);
+    });
+  });
+  $('gReset').addEventListener('click', function () { S.geo = { block: WP.DEF.block, pitch: WP.DEF.pitch, corr: WP.DEF.corr }; store(); geoFill(); PL = WP.build(S.geo); if (last) calc(false); });
+
+  var rz = 0, lastW = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === lastW) return;                // phones fire resize when the address bar moves
+    lastW = window.innerWidth;
+    clearTimeout(rz); rz = setTimeout(function () { if (last) show(); }, 150);
+  });
+
+  /* ---------- start ---------- */
+  applyLang();
+  geoFill();
+  $('locs').value = S.text;
+  if (S.text.trim()) calc(false);
+
+})();
+</script>
+
+<!-- ===== SheetJS (Excel import) — xlsx.full.min.js, Apache-2.0, sheetjs.com ===== -->
+<script src="../lib/xlsx.full.min.js"></script>
+<script src="plan-switch.js" data-here="2"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /* =====================================================================
    WSK Toolbox — hand-over between the master Excel and the original apps
    ---------------------------------------------------------------------
-   The modules are the original apps (WSK, Sector check, rep2, g4r2o0w,
+   The modules are the original apps (WSK, Sector check, rep2, Warehouse finder,
    Budget), each with its own storage key. This file
      hydrate(tables, session) master Excel  -> the apps (at sign-in / new Excel)
      mirror(app)              the app's data -> master Excel (on every save)
@@ -10,13 +10,13 @@
 (function () {
   'use strict';
   var K = {
-    sector: 'wskt_sector_v1', rep2: 'wskt_rep2_data_v1', rep2Lang: 'wskt_rep2_lang_v1', g4: 'wskt_g4_',
+    sector: 'wskt_sector_v1', rep2: 'wskt_rep2_data_v1', rep2Lang: 'wskt_rep2_lang_v1', g4: 'wskt_g4_', whf: 'wskt_whf_v1', whfGeo: 'wskt_whf_geo',
     budget: 'wskt_budget_v1', route: 'wskt_route_v1', route2: 'wskt_route2_v1', routePlan: 'wskt_route_plan', heat: 'wskt_heat_v1', wskDb: 'wskt_wsk', wskUser: 'wsktUser', wskLang: 'wskt_wsk_lang', flag: 'wskt_hydrated'
   };
   var WSK_SHEETS = ['Settings', 'Clients', 'Racks', 'MasterData', 'Stock', 'Inbound', 'Orders', 'Outbound'];
   var FIN = { DONE: 1, PARTIAL: 1, NOTDONE: 1, FULL: 1 };
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  var LANGS = { wsk: ['en', 'nl', 'hr'], sector: ['en', 'nl', 'hr'], budget: ['en', 'nl', 'hr'], rep2: ['nl', 'en', 'pt', 'pl', 'hr'], g4: ['hr', 'en', 'nl', 'es', 'pl', 'fr', 'zh', 'ja'], route: ['hr', 'en', 'nl', 'pl', 'pt', 'et', 'es', 'it'], heat: ['en', 'nl', 'hr'] };
+  var LANGS = { wsk: ['en', 'nl', 'hr'], sector: ['en', 'nl', 'hr'], budget: ['en', 'nl', 'hr'], rep2: ['nl', 'en', 'pt', 'pl', 'hr'], whf: ['hr', 'en', 'nl', 'pl'], route: ['hr', 'en', 'nl', 'pl', 'pt', 'et', 'es', 'it'], heat: ['en', 'nl', 'hr'] };
 
   /* ---------- small helpers ---------- */
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -278,44 +278,40 @@
     };
   }
 
-  /* ---------- g4r2o0w (Coffeeshop finder) ---------- */
-  function smoke(v) { v = String(v == null ? '' : v).toLowerCase(); return v === 'yes' || v === 'true' ? true : v === 'no' || v === 'false' ? false : null; }
-  function smokeTxt(v) { return v === true || v === 'yes' ? 'yes' : v === false || v === 'no' ? 'no' : null; }
-  function toG4(t) {
-    var reviews = {}, favs = {}, shops = [];
-    rows(t, 'Reviews').forEach(function (r) {
-      if (!r.ShopID) return;
-      (reviews[r.ShopID] = reviews[r.ShopID] || []).push({ user: r.User || '', rating: r.Rating ? +r.Rating : null, text: r.Text || '', smoke: r.SmokeInside || null, t: ms(r.CreatedAt) || Date.now() });
+  /* ---------- Warehouse finder: own warehouses (Warehouses) + status / favourite / rating / note per user (WhTracker) ---------- */
+  function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? null : n; }
+  function yes(v) { return v === true || /^(yes|true|1|ja|da|x)$/i.test(String(v == null ? '' : v).trim()); }
+  function toWhf(t, sess) {
+    var me = sess && sess.userId, track = {}, own = [];
+    rows(t, 'WhTracker').forEach(function (r) {
+      if (!r.WarehouseID || (r.UserID && me && r.UserID !== me)) return;
+      track[r.WarehouseID] = { status: r.Status || '', fav: yes(r.Favorite), rating: r.Rating ? +r.Rating : null, note: r.Note || '',
+        applied: isoDate(r.AppliedAt), name: r.Name || '', place: r.Place || '', t: ms(r.UpdatedAt) || null };
     });
-    Object.keys(reviews).forEach(function (k) { reviews[k].sort(function (a, b) { return b.t - a.t; }); });
-    rows(t, 'Favorites').forEach(function (f) { if (f.ShopID) favs[f.ShopID] = { t: ms(f.CreatedAt) || Date.now(), name: f.Name || '', city: f.City || '', address: f.Address || '' }; });
-    rows(t, 'Places').forEach(function (p) {
-      if (p.ShopID) shops.push({ id: p.ShopID, city: p.City || '', name: p.Name || '', address: p.Address || '', smoke: smoke(p.SmokeInside), src: p.AddedBy ? '@' + p.AddedBy : '', placeId: p.GooglePlaceID || null });
+    rows(t, 'Warehouses').forEach(function (w) {
+      if (!w.WarehouseID || !w.Name) return;
+      own.push({ id: String(w.WarehouseID), name: String(w.Name), co: w.Company || '', place: w.Place || '', addr: w.Address || '', cat: w.Category || '3pl',
+        lat: num(w.Lat), lng: num(w.Lng), placeId: w.GooglePlaceID || null, by: w.AddedBy || '' });
     });
-    var votes = null;
-    try { votes = JSON.parse(appGet(t, 'g4', 'votes') || 'null'); } catch (e) { /* ignore */ }
-    return { reviews: reviews, favorites: favs, userShops: shops, votes: votes };
+    return { track: track, userWh: own };
   }
-  function fromG4(t, sess) {
-    var g = function (k) { return lsJson(K.g4 + k); }, u = users(t);
-    var reviews = [], favs = [], places = [];
-    var rv = g('reviews') || {};
-    Object.keys(rv).forEach(function (shop) {
-      (rv[shop] || []).forEach(function (r) {
-        reviews.push({ ReviewID: shop + '-' + r.t, ShopID: shop, User: r.user || '', Rating: r.rating || null, Text: r.text || null, SmokeInside: smokeTxt(r.smoke), CreatedAt: str(r.t) });
-      });
+  function fromWhf(t, sess) {
+    var s = lsJson(K.whf) || {}, me = sess && sess.userId, tk = s.track || {};
+    var keep = rows(t, 'WhTracker').filter(function (r) { return r.UserID && me && r.UserID !== me; });
+    var mine = Object.keys(tk).map(function (id) {
+      var x = tk[id] || {};
+      if (!x.status && !x.fav && !x.rating && !x.note) return null;
+      return { TrackID: (me || 'U') + ':' + id, WarehouseID: id, Name: x.name || null, Place: x.place || null, UserID: me || null,
+        Status: x.status || null, Favorite: x.fav ? 'yes' : null, Rating: x.rating || null, Note: x.note || null,
+        AppliedAt: x.applied || null, UpdatedAt: x.t ? str(x.t) : null };
+    }).filter(Boolean);
+    var wh = (s.userWh || []).map(function (w) {
+      var made = +String(w.id).replace(/^\D+/, '');
+      return { WarehouseID: w.id, Name: w.name, Company: w.co || null, Place: w.place || null, Address: w.addr || null, Category: w.cat || null,
+        Lat: w.lat != null ? Math.round(w.lat * 1e6) / 1e6 : null, Lng: w.lng != null ? Math.round(w.lng * 1e6) / 1e6 : null,
+        GooglePlaceID: w.placeId || null, AddedBy: w.by || null, CreatedAt: made > 1e12 ? str(made) : null };
     });
-    var fv = g('favorites') || {};
-    Object.keys(fv).forEach(function (id) {
-      var f = fv[id] || {};
-      favs.push({ ShopID: id, Name: f.name || null, City: f.city || null, Address: f.address || null, UserID: sess && sess.userId, CreatedAt: str(f.t) });
-    });
-    (g('userShops') || []).forEach(function (s) {
-      places.push({ ShopID: s.id, City: s.city, Name: s.name, Address: s.address || null, SmokeInside: smokeTxt(s.smoke), GooglePlaceID: s.placeId || null,
-        AddedBy: String(s.src || '').replace(/^@/, '') || null, CreatedAt: str(+String(s.id).replace(/^\D+/, '') || null) });
-    });
-    var votes = g('votes');
-    return { Reviews: reviews, Favorites: favs, Places: places, Users: u.list, AppData: appSet(rows(t, 'AppData'), 'g4', 'votes', votes ? JSON.stringify(votes) : null) };
+    return { Warehouses: wh, WhTracker: keep.concat(mine) };
   }
 
   /* ---------- public ---------- */
@@ -334,11 +330,9 @@
     var r2 = toRep2(t);
     lsSet(K.rep2, r2);
     if ((l = lang('rep2'))) lsSet(K.rep2Lang, JSON.stringify(l));
-    // g4r2o0w (Coffeeshop finder): signed in, +18 is asked by the toolbox globe
-    var g4 = toG4(t);
-    lsSet(K.g4 + 'session', { user: user, adult: true, t: Date.now() });
-    if ((l = lang('g4'))) lsSet(K.g4 + 'lang', JSON.stringify(l));
-    lsSet(K.g4 + 'reviews', g4.reviews); lsSet(K.g4 + 'favorites', g4.favorites); lsSet(K.g4 + 'userShops', g4.userShops); lsSet(K.g4 + 'votes', g4.votes);
+    // Warehouse finder: own warehouses and the job-application tracker; the view (city, radius, filters) stays
+    var wf = toWhf(t, sess), pw = lsJson(K.whf) || {};
+    lsSet(K.whf, { lang: lang('whf'), hub: pw.hub || '', radius: pw.radius || 35, cats: pw.cats || [], show: pw.show || 'all', track: wf.track, userWh: wf.userWh });
     // Budget
     var b = appGet(t, 'budget', 'state'), bs = null;
     try { bs = b ? JSON.parse(b) : null; } catch (e) { bs = null; }
@@ -371,7 +365,7 @@
     return WSKStore.allTables().then(function (t) { return hydrate(t, WSKStore.session()); });
   }
   function clear() {
-    [K.sector, K.rep2, K.budget, K.route, K.route2, K.routePlan, K.heat, K.flag, K.wskUser, 'wskt_source'].forEach(function (k) { lsSet(k, null); });
+    [K.sector, K.rep2, K.budget, K.route, K.route2, K.routePlan, K.heat, K.whf, K.whfGeo, K.flag, K.wskUser, 'wskt_source'].forEach(function (k) { lsSet(k, null); });
     ['session', 'reviews', 'favorites', 'userShops', 'votes', 'places', 'stations'].forEach(function (k) { lsSet(K.g4 + k, null); });
     try { sessionStorage.removeItem('wskt_rep2_session_v1'); } catch (e) { /* ignore */ }
     return wskPut(null);
@@ -384,7 +378,7 @@
         var sess = WSKStore.session(), out = {};
         if (app === 'sector') out = fromSector(lsJson(K.sector), t, sess);
         else if (app === 'rep2') out = fromRep2(lsJson(K.rep2), t);
-        else if (app === 'g4') out = fromG4(t, sess);
+        else if (app === 'whf') out = fromWhf(t, sess);
         else if (app === 'budget') out = { AppData: appSet(rows(t, 'AppData'), 'budget', 'state', lsGet(K.budget)) };
         else if (app === 'route') out = fromRoute(t);
         else if (app === 'heat') out = fromHeat(t);

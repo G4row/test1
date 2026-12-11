@@ -1,15 +1,15 @@
 /* =====================================================================
    WSK Toolbox — bridge, loaded first in every original app (WSK, Sector check,
-   rep2, g4r2o0w, Budget, Forklift routes, Heat map). The apps keep their own look; the bridge only
+   rep2, Warehouse finder, Budget, Forklift routes, Heat map). The apps keep their own look; the bridge only
      · sends you to the toolbox sign-in if you are not signed in (one sign-in)
-     · plays the matrix opening animation (Coffeeshop finder: globe + [ +18 ])
+     · plays the matrix opening animation
      · adds a small ◂ tab on the left edge back to the modules
      · uses the language chosen at sign-in (the apps' own language buttons are hidden)
      · puts the toolbox user chip + ≡ menu in the app's header (core/menu.js) instead of
        the app's own user name, language and sign-out
      · saves what the app stores into the master Excel (core/apps.js)
      · rep2: tap a location → its barcode (D14-001-11 → D1400111)
-   <script src="../core/bridge.js" data-app="wsk|sector|rep2|g4|budget|route|heat"></script>
+   <script src="../core/bridge.js" data-app="wsk|sector|rep2|whf|budget|route|heat"></script>
    ===================================================================== */
 (function () {
   'use strict';
@@ -46,7 +46,7 @@
   else if (app === 'route') { putLangIn(K.route); putLangIn(K.route2); }
   else if (app === 'heat') putLangIn(K.heat);
   else if (app === 'rep2') putLang(K.rep2Lang, JSON.stringify(appLang));
-  else if (app === 'g4') putLang(K.g4 + 'lang', JSON.stringify(appLang));
+  else if (app === 'whf') putLangIn(K.whf);
   if (app === 'rep2') {
     try { if (!sessionStorage.getItem('wskt_rep2_session_v1')) sessionStorage.setItem('wskt_rep2_session_v1', JSON.stringify({ user: rep2User, role: 'replenishment' })); } catch (e) { /* ignore */ }
   }
@@ -58,7 +58,7 @@
     if (app === 'budget') return k === K.budget;
     if (app === 'route') return k === K.route || k === K.route2 || k === K.routePlan;
     if (app === 'heat') return k === K.heat;
-    if (app === 'g4') return k.indexOf(K.g4) === 0 && /(reviews|favorites|userShops|votes)$/.test(k);
+    if (app === 'whf') return k === K.whf;
     return false;
   }
   var timer = 0, off = false;
@@ -95,14 +95,15 @@
   var HEAT_I = '<rect x="3" y="3" width="5" height="5" fill="currentColor"/><rect x="9.5" y="3" width="5" height="5" fill="currentColor" fill-opacity=".35"/><rect x="16" y="3" width="5" height="5"/>' +
     '<rect x="3" y="9.5" width="5" height="5" fill="currentColor" fill-opacity=".35"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/><rect x="16" y="9.5" width="5" height="5" fill="currentColor" fill-opacity=".35"/>' +
     '<rect x="3" y="16" width="5" height="5"/><rect x="9.5" y="16" width="5" height="5" fill="currentColor" fill-opacity=".35"/><rect x="16" y="16" width="5" height="5" fill="currentColor"/>';
-  var NAME = { wsk: 'WAREHOUSE ARCHITECTURE', sector: 'TRAINING', rep2: 'COMMUNICATION', g4: 'COFFEESHOP FINDER', budget: 'BUDGET', route: 'FORKLIFT ROUTES', heat: 'HEAT MAP' };
+  var NAME = { wsk: 'WAREHOUSE ARCHITECTURE', sector: 'TRAINING', rep2: 'COMMUNICATION', whf: 'WAREHOUSE FINDER', budget: 'BUDGET', route: 'FORKLIFT ROUTES', heat: 'HEAT MAP' };
   var ICON = {
     wsk: '<path d="M2.5 21V8.5L12 3l9.5 5.5V21"/><path d="M6.5 21v-9.5h11V21M6.5 14.7h11M6.5 17.9h11"/>',
     sector: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.8 1.8M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/>',
     rep2: '<path d="M3 4.5h12v8.5H8l-5 3.5z"/><path d="M15 8.5h6v9l-3.5-2.5H10V13"/>',
     budget: '<circle cx="12" cy="12" r="9"/><path d="M15.6 8.6a4.6 4.6 0 1 0 0 6.8M7 10.8h6.5M7 13.3h6.5"/>',
     route: '<circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/><path d="M7.5 18.5h8a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6h8"/>',
-    heat: HEAT_I
+    heat: HEAT_I,
+    whf: '<path d="M2.5 20.5V9.5L11 4l8.5 5.5V11"/><path d="M6 20.5v-7h6M6 16.5h4"/><circle cx="16" cy="16" r="3.6"/><path d="M18.6 18.6l2.9 2.9"/>'
   };
   /* the toolbox chip + ≡ replace the app's own user name, language and sign-out */
   var TOP = '#topbar .who,#topbar .lang-mini{display:none!important}' +
@@ -118,11 +119,10 @@
       '@media (max-width:760px){body .topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"mid bar" "left right"}body .topbar>#wskt-bar{grid-area:bar}body .topbar>.tb-mid{justify-content:flex-start}}',
     route: '.topbar>#langs{display:none!important}.topbar>.tb-right{margin-left:auto}',
     heat: '.topbar>#langs{display:none!important}.topbar>.tb-right{margin-left:auto}',
-    g4: '.app-header>#langSel,.app-header>#userChip,.app-header>#btnLogout{display:none!important}' +
-      '@media (max-width:900px){body .app-header>#wskt-bar{order:1}body .app-header>#btnAddShop{order:2}}'
+    whf: '@media (max-width:900px){body .app-header>#wskt-bar{order:1}body .app-header>#btnAdd{order:2}}'
   };
   function appTop() { var a = document.getElementById('scrApp'); return a && !a.hidden ? document.getElementById('topbar') : null; }   // start screen: the bar floats
-  var HOST = { wsk: '.site-header .header-right, .app-header-inner', sector: appTop, budget: appTop, rep2: '.topbar', g4: '.app-header', route: '.topbar .tb-right', heat: '.topbar .tb-right' };
+  var HOST = { wsk: '.site-header .header-right, .app-header-inner', sector: appTop, budget: appTop, rep2: '.topbar', whf: '.app-header', route: '.topbar .tb-right', heat: '.topbar .tb-right' };
   var css =
     '@font-face{font-family:"WSKT Mono";src:url("' + root + 'fonts/JetBrainsMono.ttf") format("truetype");font-weight:100 800}' +
     '@font-face{font-family:"WSKT VT";src:url("' + root + 'fonts/VT323.ttf") format("truetype")}' +
@@ -157,7 +157,7 @@
   st.textContent = css;
   document.head.appendChild(st);
 
-  var gate = app === 'g4', flagKey = 'wskt_intro_' + app, show = gate;
+  var gate = false, flagKey = 'wskt_intro_' + app, show = gate;
   try { show = gate || !sessionStorage.getItem(flagKey); } catch (e) { /* ignore */ }
   if (show) document.documentElement.classList.add('wskt-cover');
 

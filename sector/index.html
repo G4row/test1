@@ -400,6 +400,61 @@ input.invalid { border-color: var(--danger); }
 .m2box .rt { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line-dim); }
 /* a finished task: details and [EDIT] */
 .recent li.click { cursor: pointer; }
+button.cnt { font-family: var(--mono); background: transparent; cursor: pointer; min-height: 30px; vertical-align: middle; }
+button.cnt[aria-expanded="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.hint button.lnk { font: inherit; color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.recent li.rec-day { display: flex; justify-content: space-between; padding: 7px 14px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); background: var(--hover); }
+.rec-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px 4px; }
+.rec-bar button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+/* pulse of the shift (home) */
+.card.pulse > h2 { flex-wrap: nowrap; padding: 6px 8px 6px 14px; }
+.pu-tg { margin-left: auto; display: flex; gap: 6px; }
+.pu-tg button { min-height: 44px; min-width: 72px; padding: 0 10px; background: transparent; color: var(--text); border: 1px solid var(--line); font: 700 12px var(--mono); letter-spacing: .02em; text-transform: none; cursor: pointer; }
+.pu-tg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.pu-body { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.pu-read { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.pu-read > div:first-child { flex: 1 1 auto; min-width: 0; }
+.pu-big { display: block; font-family: var(--display); font-size: 40px; line-height: .8; white-space: nowrap; }
+.pu-sub { display: block; margin-top: 2px; font-size: 11px; }
+.pu-r { flex: 0 1 46%; min-width: 0; text-align: right; } .pu-r1 { display: block; font-size: 14px; font-weight: 700; color: var(--white); } .pu-r2 { display: block; font-size: 11px; color: var(--muted); }
+.pu-box { width: 100%; }
+.pu-svg { display: block; width: 100%; height: 92px; background: #010401; border: 1px solid var(--line-dim); box-sizing: border-box; }
+.pu-ax { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.pu-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--text); }
+.pring { transform-box: fill-box; transform-origin: center; animation: pring 1.6s ease-out infinite; }
+@keyframes pring { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+/* the title of the entries is a drop-down list */
+.card > h2.rec-h { padding: 6px 8px; }
+.card > h2.rec-h::before { content: none; }
+.rec-h .mdd { flex: 1; }
+.rec-h .mdd-b { height: auto; min-height: 48px; gap: 10px; padding: 0 6px; background: transparent; border: 0; color: var(--accent); font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.rec-h .mdd-b[aria-expanded="true"], .rec-h .mdd-b:focus-visible { box-shadow: none; }
+.rec-h .mdd-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rec-h .mdd-l { white-space: normal; }
+.rec-h .rbx { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--accent); color: var(--accent); font-weight: 700; letter-spacing: 0; transition: transform .15s; }
+.rec-h .mdd-b[aria-expanded="true"] .rbx { background: var(--accent); color: var(--bg); transform: rotate(180deg); }
+.rec-h .cnt { flex: none; padding: 6px 8px; color: var(--white); }
+.rec-h .mdd-list { min-width: 250px; }
+/* colli per hour (home) */
+.card.coh > h2 { flex-wrap: wrap; row-gap: 2px; }
+.coh-tg { margin-left: auto; font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.coh-bars { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; border-bottom: 1px solid var(--line); }
+.coh-bars button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-height: 122px; padding: 4px 1px 0; border: 0; border-radius: 0; background: transparent; color: var(--text); font: 11px var(--mono); cursor: pointer; }
+.coh-bars button:hover { background: var(--hover); }
+.coh-bars button[aria-pressed="true"] { background: var(--hover); box-shadow: inset 0 -2px 0 var(--accent); }
+.coh-bars button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.coh-n { font-size: 10px; color: var(--muted); min-height: 13px; }
+.coh-n.now { color: var(--white); }
+.coh-col { height: 96px; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.coh-b { width: 70%; box-sizing: border-box; background: var(--c); }
+.coh-b.fut { height: 96px; background: none; border: 1px dashed var(--line-dim); }
+.coh-b.cur { background: repeating-linear-gradient(0deg, var(--c) 0 3px, transparent 3px 6px); border: 2px solid var(--c); animation: cohglow 1.6s ease-in-out infinite alternate; }
+@keyframes cohglow { from { box-shadow: 0 0 3px var(--c); } to { box-shadow: 0 0 14px var(--c); } }
+.coh-avg { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--white); opacity: .6; pointer-events: none; }
+.coh-hrs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; margin-top: -4px; text-align: center; }
+.coh-hrs span { display: flex; flex-direction: column; gap: 1px; font-size: 11px; color: var(--muted); }
+.coh-hrs span.now { color: var(--white); }
+.coh-hrs small { font-size: 9px; min-height: 11px; color: var(--muted); }
 @media (hover: hover) { .recent li.click:hover { background: var(--hover); } }
 .td { display: grid; grid-template-columns: 96px minmax(0, 1fr); font-size: 13px; }
 .td > span { display: flex; align-items: center; min-height: 40px; padding: 6px 0; border-bottom: 1px solid var(--line-dim); }
@@ -623,6 +678,9 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
 }
 @media (prefers-reduced-motion: reduce) {
   .cursor::after { animation: none; }
+  .pring { animation: none; opacity: 0; }
+  .coh-b.cur { animation: none; }
+  .rec-h .rbx { transition: none; }
   .btn, .drop, .sec, .stb { transition: none; }
   .lc-card, .lc-head button, .lc-h, .lc-y, .lc-d .ax, .lc-d .ln, .lc-d .pt { transition: none !important; }
 }
@@ -826,7 +884,16 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       m2_real: 'Real target · {h} − {d}', m2_real_s: '÷ {p} per point', m2_none: 'No points in this choice: no task has a bulk location.',
       v_hour: 'Hour', v_day: 'Day', leg_tl: 'per day', leg_more: '+{n} more days',
       rk_avg_t: '⌀ time per task', rk_avg_c: '⌀ colli per location', rk_locs: 'Locations', rk_whole: '{s} · whole rack', rk_sec: '{s} · sector {b}',
-      rk_day_l: 'Locations per day', rk_day_c: 'Colli per day', rk_in: 'on {n} days', rk_ok: 'on target {t}', rk_low: 'below target {t}', col_date: 'Date', rk_sec_aria: 'Sector in the rack'
+      rk_day_l: 'Locations per day', rk_day_c: 'Colli per day', rk_in: 'on {n} days', rk_ok: 'on target {t}', rk_low: 'below target {t}', col_date: 'Date', rk_sec_aria: 'Sector in the rack',
+      rec_show_all: 'Show all {n} entries of this shift', rec_more: '{n} more this shift — show all', rec_less: 'Show only the last 6',
+      rec_shift_t: 'All entries this shift', rec_all_t: 'All entries, all days', rec_shift: 'This shift ({n})', rec_alldays: 'All days ({n})',
+      pu_title: 'Pulse of the shift', pu_sm: 'Shift', pu_u1: '/h', pu_u2: ' pts/h', pu_vs: '{s} vs pace {p}', pu_none: 'no tasks in the last 60 min',
+      pu_left: '{n} to go · shift until {e}', pu_ahead: '{n} ahead of plan', pu_behind: '{n} behind plan', pu_now: 'now', pu_ended: 'shift ended',
+      pu_breaks: 'breaks {a}', pu_tempo: 'pace', pu_target: 'target', pu_brk: 'break',
+      pu_aria60: 'Pace of the last 60 minutes: {v}, target {p}', pu_ariasm: 'This shift: {d} of {t}',
+      rec_o6: 'Last 6', rec_osh: 'This shift', rec_oall: 'All days', rec_dd_aria: 'Which entries to show',
+      coh_title: 'Colli per hour', coh_tgt: 'target ⌀ {t} colli/loc.', coh_per: '⌀ {v} colli/loc', coh_none: 'no colli', coh_future: 'not started yet',
+      coh_total: 'total {n}', coh_avg: '⌀ {n} per hour', coh_ok: '⌀ {t}+ per loc.', coh_low: 'below {t}', coh_avgl: '⌀ per hour', coh_aria: '{h}: {v}'
     },
     nl: {
       app: 'Sectorcontrole', language: 'Taal', name: 'Je naam', name_ph: 'Naam', name_err: 'Vul je naam in om te starten.',
@@ -904,7 +971,16 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       m2_real: 'Echt target · {h} − {d}', m2_real_s: '÷ {p} per punt', m2_none: 'Geen punten in deze keuze: geen taak heeft een bulklocatie.',
       v_hour: 'Uur', v_day: 'Dag', leg_tl: 'per dag', leg_more: '+{n} dagen meer',
       rk_avg_t: '⌀ tijd per taak', rk_avg_c: '⌀ colli per locatie', rk_locs: 'Locaties', rk_whole: '{s} · hele rek', rk_sec: '{s} · sector {b}',
-      rk_day_l: 'Locaties per dag', rk_day_c: 'Colli per dag', rk_in: 'op {n} dagen', rk_ok: 'op target {t}', rk_low: 'onder target {t}', col_date: 'Datum', rk_sec_aria: 'Sector in het rek'
+      rk_day_l: 'Locaties per dag', rk_day_c: 'Colli per dag', rk_in: 'op {n} dagen', rk_ok: 'op target {t}', rk_low: 'onder target {t}', col_date: 'Datum', rk_sec_aria: 'Sector in het rek',
+      rec_show_all: 'Toon alle {n} regels van deze dienst', rec_more: 'Nog {n} deze dienst — toon alles', rec_less: 'Toon alleen de laatste 6',
+      rec_shift_t: 'Alle regels deze dienst', rec_all_t: 'Alle regels, alle dagen', rec_shift: 'Deze dienst ({n})', rec_alldays: 'Alle dagen ({n})',
+      pu_title: 'Dienstpuls', pu_sm: 'Dienst', pu_u1: '/u', pu_u2: ' ptn/u', pu_vs: '{s} t.o.v. tempo {p}', pu_none: 'geen taken in de laatste 60 min',
+      pu_left: 'nog {n} · dienst tot {e}', pu_ahead: '{n} voor op plan', pu_behind: '{n} achter op plan', pu_now: 'nu', pu_ended: 'dienst voorbij',
+      pu_breaks: 'pauzes {a}', pu_tempo: 'tempo', pu_target: 'target', pu_brk: 'pauze',
+      pu_aria60: 'Tempo van de laatste 60 minuten: {v}, target {p}', pu_ariasm: 'Deze dienst: {d} van {t}',
+      rec_o6: 'Laatste 6', rec_osh: 'Deze dienst', rec_oall: 'Alle dagen', rec_dd_aria: 'Welke regels tonen',
+      coh_title: 'Colli per uur', coh_tgt: 'target ⌀ {t} colli/loc.', coh_per: '⌀ {v} colli/loc', coh_none: 'geen colli', coh_future: 'nog niet begonnen',
+      coh_total: 'totaal {n}', coh_avg: '⌀ {n} per uur', coh_ok: '⌀ {t}+ per loc.', coh_low: 'onder {t}', coh_avgl: '⌀ per uur', coh_aria: '{h}: {v}'
     },
     hr: {
       app: 'Provjera sektora', language: 'Jezik', name: 'Tvoje ime', name_ph: 'Ime', name_err: 'Upiši ime za početak.',
@@ -982,7 +1058,16 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       m2_real: 'Realni target · {h} − {d}', m2_real_s: '÷ {p} po bodu', m2_none: 'U ovom odabiru nema bodova: nijedan zadatak nema bulk lokaciju.',
       v_hour: 'Sat', v_day: 'Dan', leg_tl: 'po danu', leg_more: '+{n} dana više',
       rk_avg_t: '⌀ vrijeme po zadatku', rk_avg_c: '⌀ colli po lokaciji', rk_locs: 'Lokacija', rk_whole: '{s} · cijeli rack', rk_sec: '{s} · sektor {b}',
-      rk_day_l: 'Lokacija po danu', rk_day_c: 'Colli po danu', rk_in: 'u {n} dana', rk_ok: 'na targetu {t}', rk_low: 'ispod targeta {t}', col_date: 'Datum', rk_sec_aria: 'Sektor u racku'
+      rk_day_l: 'Lokacija po danu', rk_day_c: 'Colli po danu', rk_in: 'u {n} dana', rk_ok: 'na targetu {t}', rk_low: 'ispod targeta {t}', col_date: 'Datum', rk_sec_aria: 'Sektor u racku',
+      rec_show_all: 'Prikaži svih {n} unosa u ovoj smjeni', rec_more: 'U smjeni još: {n} — prikaži sve', rec_less: 'Prikaži samo zadnjih 6',
+      rec_shift_t: 'Svi unosi u ovoj smjeni', rec_all_t: 'Svi unosi, svi dani', rec_shift: 'Ova smjena ({n})', rec_alldays: 'Svi dani ({n})',
+      pu_title: 'Puls smjene', pu_sm: 'Smjena', pu_u1: '/h', pu_u2: ' b/h', pu_vs: '{s} prema tempu {p}', pu_none: 'nema zadataka u zadnjih 60 min',
+      pu_left: 'još {n} · smjena do {e}', pu_ahead: '{n} ispred plana', pu_behind: '{n} iza plana', pu_now: 'sada', pu_ended: 'smjena završena',
+      pu_breaks: 'pauze {a}', pu_tempo: 'tempo', pu_target: 'target', pu_brk: 'pauza',
+      pu_aria60: 'Tempo zadnjih 60 minuta: {v}, target {p}', pu_ariasm: 'Ova smjena: {d} od {t}',
+      rec_o6: 'Zadnjih 6', rec_osh: 'Ova smjena', rec_oall: 'Svi dani', rec_dd_aria: 'Koje unose prikazati',
+      coh_title: 'Colli po satu', coh_tgt: 'target ⌀ {t} colli/lok.', coh_per: '⌀ {v} colli/lok', coh_none: 'bez collia', coh_future: 'još nije počelo',
+      coh_total: 'ukupno {n}', coh_avg: '⌀ {n} po satu', coh_ok: '⌀ {t}+ po lok.', coh_low: 'ispod {t}', coh_avgl: '⌀ po satu', coh_aria: '{h}: {v}'
     }
   };
 
@@ -998,6 +1083,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   let anWeeks = null, anDows = null;   // Analytics: weeks ['2026-W50', …] or '*' = all; weekdays [0–6] (Mon–Sun) or '*' = all; null = automatic
   let ed = null;                        // a finished task being changed in its details pop-up
   let MDD = {}, mddOpenId = null;       // matrix drop-down lists: id → { items(), pick(v), multi, grid, right }
+  let recMode = '';   // '' = last 6 · 'shift' = whole shift · 'all' = all days (not stored)
   let ui = { tab: 'ov', secSort: { k: 'name', d: 1 }, tblSort: { k: 'k', d: 1 }, coSort: { k: 'name', d: 1 }, trSpd: 60, model: '1' };
 
   /* ---------- helpers ---------- */
@@ -1095,6 +1181,7 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       if (okSort(u.coSort, ['name', 'avg', 'low'])) ui.coSort = u.coSort;
       if (TR_SPEEDS.includes(u.trSpd)) ui.trSpd = u.trSpd;
       if (u.model === '2') ui.model = '2';
+      if (u.pulse === 'sm') ui.pulse = 'sm';
       const lv = v => (v === 'd' || v === 'y' ? v : 'h');
       if (u.lcv && typeof u.lcv === 'object') ui.lcv = { tm: lv(u.lcv.tm), co: lv(u.lcv.co) };
     } catch (e) { /* first visit or blocked storage */ }
@@ -1271,6 +1358,154 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
   const stPill = s => `<span class="st st-${s}">${SYM[s]} ${esc(stName(s))}</span>`;
   const byHTML = b => `<span class="by ${isPick(b) ? 'pk' : ''}">${esc(b)}</span>`;
   const legendHTML = () => `<div class="legend-row">${ST.map(s => `<span><i style="background:${COL[s]}"></i>${SYM[s]} ${esc(stName(s))}</span>`).join('')}</div>`;
+  /* ---------- home: pulse of the shift — a small live chart that flows (drawn again every 2 s) ----------
+     [60] pace of the last 60 min (units per hour over a sliding 30 min), the target pace dashed, every finished task a tick in its colour;
+     [sm] the whole shift: done so far against the plan (flat in the breaks), breaks shaded, a line at "now". Units follow [1] / [2] of Analytics. */
+  const PU_H = 92, PU_B = 80;
+  const hhE = ms => { const x = hhmm(ms); return x === '00:00' ? '24:00' : x; };       // the end of the shift reads 24:00
+  const fx1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', lang === 'en' ? '.' : ',');
+  function pulseBody() {
+    const box = $('puBox'), W = Math.max(200, Math.round(box ? box.clientWidth : Math.min(innerWidth, 920) - 56));
+    const now = Date.now(), key = curShift(), S = shiftStart(key), E = shiftEnd(key), live = now < E;
+    const rs = rows.filter(r => keyOf(r) === key && isTimed(r) && !isOT(r)).sort((a, b) => a.end - b.end);
+    const done = uSum(rs), tgtH = cfg.tgt / cfg.hrs, two = ui.model === '2';
+    const goal = two ? Math.max(1, Math.round(Math.max(0, cfg.hrs * 3600 - noBulkTime(rs)) / pace())) : cfg.tgt;
+    const unit = t(two ? 'pu_u2' : 'pu_u1');
+    const mode = ui.pulse === 'sm' ? 'sm' : '60';
+    let line = '', area = '', target = '', brk = '', nowL = '', ticks = { done: '', part: '', no: '' }, dot, col, big, sub, r1, r2, ax, aria;
+    if (mode === '60') {
+      const A = now - H, x = ms => (ms - A) / H * W;
+      const rate = tm => uSum(rs.filter(r => r.end > tm - H / 2 && r.end <= tm)) * 2;
+      let ymax = tgtH * 1.6;
+      const vals = [];
+      const g0 = Math.floor(now / 60000) * 60000;                                   // a fixed minute grid: the line slides left as time goes on
+      for (let i = 61; i >= 0; i--) { const tm = g0 - i * 60000, v = rate(tm); vals.push([x(tm), v]); ymax = Math.max(ymax, v * 1.15); }
+      vals.push([W, rate(now)]);
+      const yv = v => PU_B - Math.min(v, ymax) / ymax * (PU_B - 6);
+      const pts = vals.map(p => p[0].toFixed(1) + ' ' + yv(p[1]).toFixed(1));
+      line = 'M' + pts.join('L');
+      area = 'M0 ' + PU_B + 'L' + pts.join('L') + 'L' + W + ' ' + PU_B + 'Z';
+      target = 'M0 ' + yv(tgtH).toFixed(1) + 'H' + W;
+      rs.filter(r => r.end > A).forEach(r => { if (ticks[r.st] != null) ticks[r.st] += 'M' + Math.max(0, x(r.end) - 1.5).toFixed(1) + ' ' + (PU_H - 10) + 'h3v8h-3z'; });
+      const cur = rate(now), any = rs.some(r => r.end > A);
+      col = cur >= tgtH ? COL.done : COL.part;
+      dot = [W - 4, yv(cur)];
+      big = fx1(cur) + unit;
+      sub = any ? t('pu_vs', { s: (cur >= tgtH ? '▲ +' : '▼ −') + fx1(Math.abs(cur - tgtH)), p: fx1(tgtH) + unit }) : t('pu_none');
+      ax = ['−60 min', '−30', t('pu_now')];
+      aria = t('pu_aria60', { v: fx1(cur) + unit, p: fx1(tgtH) + unit });
+    } else {
+      const x = ms => (Math.min(Math.max(ms, S), E) - S) / (E - S) * W;
+      const BR = BREAKS.map(([h, m]) => [S + h * H, S + h * H + m * 60000]);
+      const work = tm => { let w = Math.min(tm, E) - S; BR.forEach(([a, b]) => { w -= Math.max(0, Math.min(tm, b) - a); }); return Math.max(0, w); };
+      const plan = tm => goal * Math.min(1, work(tm) / (cfg.hrs * H));
+      const ymax = Math.max(goal, done, 1) * 1.1, yv = v => PU_B - Math.min(v, ymax) / ymax * (PU_B - 6);
+      const end = live ? now : E;
+      let cum = 0, a = ['0 ' + PU_B];
+      rs.forEach(r => { const xx = x(r.end).toFixed(1); a.push(xx + ' ' + yv(cum).toFixed(1)); cum += U(r); a.push(xx + ' ' + yv(cum).toFixed(1)); });
+      a.push(x(end).toFixed(1) + ' ' + yv(cum).toFixed(1));
+      line = 'M' + a.join('L');
+      area = 'M' + a.join('L') + 'L' + x(end).toFixed(1) + ' ' + PU_B + 'Z';
+      const g = [];
+      for (let tm = S; tm <= E; tm += 5 * 60000) g.push(x(tm).toFixed(1) + ' ' + yv(plan(tm)).toFixed(1));
+      target = 'M' + g.join('L');
+      brk = BR.map(([p, q]) => 'M' + x(p).toFixed(1) + ' 0H' + x(q).toFixed(1) + 'V' + PU_H + 'H' + x(p).toFixed(1) + 'Z').join('');
+      if (live) nowL = 'M' + x(now).toFixed(1) + ' 0V' + PU_H;
+      const diff = Math.round(done - plan(end));
+      col = diff >= 0 ? COL.done : COL.part;
+      dot = [Math.min(W - 4, Math.max(4, x(end))), yv(done)];
+      big = done + ' / ' + goal;
+      sub = (diff >= 0 ? '▲ ' : '▼ ') + t(diff >= 0 ? 'pu_ahead' : 'pu_behind', { n: Math.abs(diff) });
+      r1 = live ? t('pu_now') + ' ' + hhmm(now) : t('pu_ended');
+      r2 = t('pu_breaks', { a: BR.map(b => hhmm(b[0])).join(' · ') });
+      ax = [hhmm(S), hhmm(S + (E - S) / 2), hhE(E)];
+      aria = t('pu_ariasm', { d: done, t: goal });
+    }
+    if (mode === '60') { r1 = done + ' / ' + goal; r2 = t('pu_left', { n: Math.max(0, goal - done), e: hhE(E) }); }
+    const grid = [1, 2, 3].map(i => 'M0 ' + (PU_H / 4 * i) + 'H' + W).join('');
+    return `<div class="pu-read"><div><span class="pu-big" style="color:${col}">${esc(big)}</span><span class="pu-sub" style="color:${col}">${esc(sub)}</span></div>
+        <div class="pu-r"><span class="pu-r1">${esc(r1)}</span><span class="pu-r2">${esc(r2)}</span></div></div>
+      <div class="pu-box" id="puBox"><svg class="pu-svg" viewBox="0 0 ${W} ${PU_H}" width="${W}" height="${PU_H}" role="img" aria-label="${esc(aria)}">
+        <path d="${grid}" stroke="#0f4d22" fill="none"/>
+        ${brk ? `<path d="${brk}" fill="#062b11"/>` : ''}
+        <path d="${area}" fill="rgba(0,255,65,.08)"/>
+        <path d="${target}" stroke="#ffd23f" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+        <path d="${line}" stroke="#00ff41" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        ${nowL ? `<path d="${nowL}" stroke="#e6ffec" stroke-dasharray="2 3" fill="none"/>` : ''}
+        ${ST.map(st => ticks[st] ? `<path d="${ticks[st]}" fill="${COL[st]}"/>` : '').join('')}
+        <circle class="pring" cx="${dot[0].toFixed(1)}" cy="${dot[1].toFixed(1)}" r="4" fill="none" stroke="${col}" stroke-width="1.5"/>
+        <circle cx="${dot[0].toFixed(1)}" cy="${dot[1].toFixed(1)}" r="4" fill="${col}"/>
+      </svg></div>
+      <div class="pu-ax"><span>${esc(ax[0])}</span><span>${esc(ax[1])}</span><span>${esc(ax[2])}</span></div>
+      <div class="pu-leg"><span>— ${esc(t('pu_tempo'))}</span><span style="color:#ffd23f">- - ${esc(t('pu_target'))}</span>${mode === 'sm' ? `<span>▮ ${esc(t('pu_brk'))}</span>` : ''}</div>`;
+  }
+  function pulseHTML() {
+    const m = ui.pulse === 'sm' ? 'sm' : '60';
+    return `<section class="card pulse" id="pulse"><h2>${esc(t('pu_title'))}<span class="pu-tg" role="group" aria-label="${esc(t('pu_title'))}">
+        <button type="button" data-act="pulse" data-v="60" aria-pressed="${m === '60'}">60 min</button>
+        <button type="button" data-act="pulse" data-v="sm" aria-pressed="${m === 'sm'}">${esc(t('pu_sm'))}</button></span></h2>
+      <div class="pu-body" id="puBody">${pulseBody()}</div></section>`;
+  }
+  function pulseTick() {
+    const b = $('puBody');
+    if (b && screen === 'entry' && !document.hidden) b.innerHTML = pulseBody();
+    if (typeof cohTick === 'function') cohTick();
+  }
+  setInterval(pulseTick, 2000);
+
+  /* ---------- home: colli per hour — one bar per hour of this shift; the current hour grows as tasks come in ----------
+     Green = ⌀ colli per location at or above the target (Settings), yellow = below; dashed = average of the hours so far. */
+  let cohSel = null, cohKey = '';
+  function cohBody() {
+    const now = Date.now(), key = curShift(), S = shiftStart(key), E = shiftEnd(key), live = now < E;
+    if (key !== cohKey) { cohKey = key; cohSel = null; }
+    const n = Math.max(1, Math.round((E - S) / H));
+    const rs = rows.filter(r => keyOf(r) === key && isTimed(r) && !isOT(r));
+    const PZ = {}; BREAKS.forEach(([h, m]) => { PZ[h] = m + "'"; });
+    const hrs = [];
+    for (let i = 0; i < n; i++) {
+      const a = S + i * H, b = a + H, inH = rs.filter(r => r.end >= a && r.end < b && r.colli > 0);
+      const val = sum(inH.map(r => +r.colli)), k = inH.length;
+      hrs.push({ i, a, b, val, k, per: k ? val / k : 0, fut: live && now < a, cur: live && now >= a && now < b });
+    }
+    const curI = hrs.findIndex(h => h.cur), lastI = hrs.map(h => h.val > 0).lastIndexOf(true);
+    const sel = hrs[cohSel != null && hrs[cohSel] ? cohSel : curI > -1 ? curI : Math.max(0, lastI)];
+    const doneH = hrs.filter(h => !h.fut && !h.cur && h.val > 0);
+    const avg = doneH.length ? sum(doneH.map(h => h.val)) / doneH.length : 0;
+    const total = sum(hrs.map(h => h.val));
+    const maxV = Math.max(10, ...hrs.map(h => h.val * 1.15), avg * 1.15), BH = 96;
+    const ok = h => h.per >= cfg.colli, colOf = h => (ok(h) ? COL.done : COL.part);
+    const hh = ms => String(new Date(ms).getHours());
+    const big = sel.fut ? '—' : sel.val + ' colli';
+    const bigCol = sel.fut || !sel.k ? 'var(--muted)' : colOf(sel);
+    const sub = hhmm(sel.a) + '–' + hhE(sel.b) + (sel.cur ? ' · ' + t('pu_now') : '')
+      + ' · ' + (sel.fut ? t('coh_future') : sel.k ? t('coh_per', { v: fx1(sel.per) }) + (ok(sel) ? ' ✓' : '') : t('coh_none'));
+    const bars = hrs.map(h => {
+      const hp = h.fut ? 0 : Math.max(h.val ? 2 : 0, Math.round(h.val / maxV * BH));
+      const cls = h.fut ? 'coh-b fut' : h.cur ? 'coh-b cur' : 'coh-b';
+      const st = h.fut ? '' : `height:${h.cur ? Math.max(hp, 4) : hp}px;--c:${colOf(h)}`;
+      return `<button type="button" data-act="coh" data-v="${h.i}" aria-pressed="${h === sel}" aria-label="${esc(t('coh_aria', { h: hhmm(h.a) + '–' + hhE(h.b), v: h.fut ? t('coh_future') : h.val + ' colli' }))}">`
+        + `<span class="coh-n${h.cur ? ' now' : ''}">${h.fut ? '' : h.val}</span><span class="coh-col"><span class="${cls}" style="${st}"></span></span></button>`;
+    }).join('');
+    const labels = hrs.map(h => `<span${h.cur ? ' class="now"' : ''}>${esc(hh(h.a))}<small>${PZ[h.i] || ''}</small></span>`).join('');
+    return `<div class="pu-read"><div><span class="pu-big" style="color:${bigCol}">${esc(big)}</span><span class="pu-sub" style="color:${bigCol}">${esc(sub)}</span></div>
+        <div class="pu-r"><span class="pu-r1">${esc(t('coh_total', { n: total }))}</span><span class="pu-r2">${esc(t('coh_avg', { n: Math.round(avg) }))}</span></div></div>
+      <div class="coh-bars" style="--n:${n}">${avg ? `<span class="coh-avg" aria-hidden="true" style="bottom:${Math.round(avg / maxV * BH)}px"></span>` : ''}${bars}</div>
+      <div class="coh-hrs" style="--n:${n}" aria-hidden="true">${labels}</div>
+      <div class="pu-leg"><span><span style="color:${COL.done}">▮</span> ${esc(t('coh_ok', { t: cfg.colli }))}</span><span><span style="color:${COL.part}">▮</span> ${esc(t('coh_low', { t: cfg.colli }))}</span><span>- - ${esc(t('coh_avgl'))}</span></div>`;
+  }
+  function cohHTML() {
+    return `<section class="card coh" id="coh"><h2>${esc(t('coh_title'))}<span class="coh-tg">${esc(t('coh_tgt', { t: cfg.colli }))}</span></h2>
+      <div class="pu-body" id="cohBody">${cohBody()}</div></section>`;
+  }
+  let cohLast = '';
+  function cohTick(force) {
+    const b = $('cohBody');
+    if (!b || screen !== 'entry' || document.hidden) return;
+    const h = cohBody();
+    if (force || h !== cohLast || !b.firstChild) { cohLast = h; b.innerHTML = h; }   // drawn again only when it changes (the glow keeps running)
+  }
+
   function renderEntry() {
     const tr = rows.filter(inShiftNow);
     const bySec = new Map();
@@ -1280,18 +1515,44 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       const strip = n ? `<span class="strip">${ST.map(st => { const c = list.filter(r => r.st === st).length; return c ? `<i style="flex:${c};background:${COL[st]}"></i>` : ''; }).join('')}</span>` : '';
       return `<button type="button" class="sec ${n ? 'has' : ''}" data-act="sec" data-s="${s}" aria-label="${s} · ${esc(t('n_today', { n }))}"><b>${s}</b><span class="n">${n ? esc(t('n_today', { n })) : '—'}</span>${strip}</button>`;
     }).join('');
-    const recent = tr.slice(-6).reverse();
+    if (recMode === 'all' && !rows.length) recMode = '';
+    if (recMode === 'shift' && tr.length <= 6) recMode = '';
+    const liHTML = r => `<li class="click" data-act="task" data-id="${esc(r.id)}" role="button" tabindex="0"><span class="loc-tag">${esc(r.loc)}</span>${stPill(r.st)}${byHTML(r.by)}<span class="dur">${isTimed(r) ? mmss(dur(r)) : ''}</span><button type="button" class="btn btn-xs btn-danger" data-act="del" data-id="${esc(r.id)}" aria-label="${esc(t('delete'))}" title="${esc(t('delete'))}">✕</button></li>`;
+    let list = '';
+    if (recMode === 'all') {
+      const g = new Map();
+      rows.forEach((r, i) => { const k = keyOf(r); if (!g.has(k)) g.set(k, []); g.get(k).push([r, i]); });
+      list = [...g.keys()].sort(keyCmp).reverse().map(k => {
+        const a = g.get(k).sort((x, y) => (x[0].start != null && y[0].start != null ? y[0].start - x[0].start : y[1] - x[1]));
+        return `<li class="rec-day"><span>${esc(keyLabel(k))}</span><span>${a.length}</span></li>` + a.map(x => liHTML(x[0])).join('');
+      }).join('');
+    } else {
+      list = (recMode === 'shift' ? tr.slice() : tr.slice(-6)).reverse().map(liHTML).join('');
+    }
+    const opts = [['', t('rec_o6'), Math.min(6, tr.length)], ['shift', t('rec_osh'), tr.length], ['all', t('rec_oall'), rows.length]];
+    MDD.rec = {
+      items: () => opts.map(o => ({ v: o[0], l: o[1], s: String(o[2]), on: recMode === o[0] })),
+      pick: v => {
+        recMode = v === 'shift' || v === 'all' ? v : '';
+        renderEntry();
+        const c = $('recCard'), tb = $('topbar');
+        if (c) { const top = tb && getComputedStyle(tb).position !== 'static' ? tb.getBoundingClientRect().bottom : 0;
+          window.scrollTo({ top: Math.max(0, scrollY + c.getBoundingClientRect().top - top - 8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+      }
+    };
+    const title = t(recMode === 'all' ? 'rec_all_t' : recMode === 'shift' ? 'rec_shift_t' : 'recent');
+    const badge = recMode === 'all' ? rows.length : recMode === 'shift' ? tr.length : tr.length > 6 ? '6 / ' + tr.length : tr.length;
+    const empty = recMode === 'all' ? !rows.length : !tr.length;
     $('main').innerHTML = `<div class="day-line"><h1 class="display">${esc(dayLabel(dayOfIso(curShift())))}</h1>
         <span class="hint">${esc(t('today_total', { n: tr.length }))}${rows.length > tr.length ? ' · ' + esc(t('all_total', { n: rows.length })) : ''}</span></div>
       <p class="kicker" style="margin-bottom:10px">&gt; ${esc(t('tap_sector'))}</p>
       <div class="sectors">${grid}</div>
-      ${legendHTML()}
-      <section class="card" style="margin-top:18px"><h2>${esc(t('recent'))} <span class="cnt">${tr.length}</span></h2>
-        ${recent.length
-          ? `<ul class="recent">${recent.map(r => `<li class="click" data-act="task" data-id="${esc(r.id)}" role="button" tabindex="0"><span class="loc-tag">${esc(r.loc)}</span>${stPill(r.st)}${byHTML(r.by)}<span class="dur">${isTimed(r) ? mmss(dur(r)) : ''}</span><button type="button" class="btn btn-xs btn-danger" data-act="del" data-id="${esc(r.id)}" aria-label="${esc(t('delete'))}" title="${esc(t('delete'))}">✕</button></li>`).join('')}</ul>
-             ${tr.length > 6 ? `<button type="button" class="link more" data-act="go" data-to="an">${esc(t('more_in_an', { n: tr.length - 6 }))}</button>` : ''}`
-          : `<p class="empty">${esc(t('recent_empty'))}</p>`}
+      ${pulseHTML()}
+      ${cohHTML()}
+      <section class="card" id="recCard"><h2 class="rec-h"><span class="mdd" data-mdd="rec"><button type="button" class="mdd-b" data-act="mdd" data-id="rec" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(t('rec_dd_aria') + ': ' + title)}"><span class="rbx" aria-hidden="true">▾</span><span class="mdd-l">${esc(title)}</span><span class="cnt">${esc(String(badge))}</span></button></span></h2>
+        ${empty ? `<p class="empty">${esc(t('recent_empty'))}</p>` : `<ul class="recent">${list}</ul>`}
       </section>`;
+    pulseTick();
   }
 
   /* ----- pop-up with stopwatch: opening = task starts, a status = task ends, ✕ = task cancelled ----- */
@@ -2754,6 +3015,16 @@ tfoot td { color: var(--white); font-weight: 500; border-top: 1px solid var(--li
       case 'mddpick': mddPick(el.dataset.id, v); break;
       case 'model': if (v === '1' || v === '2') { ui.model = v; store(); renderAn(); } break;
       case 'task': taskDlg(el.dataset.id, false); break;
+      case 'coh': { const i = +v; if (i >= 0) { cohSel = i; cohTick(true); } break; }
+      case 'pulse': if (v === '60' || v === 'sm') { ui.pulse = v; store(); const p = $('pulse'); if (p) p.outerHTML = pulseHTML(); pulseTick(); } break;
+      case 'recall': {
+        recMode = recMode === v ? '' : (v === 'shift' || v === 'all' ? v : '');
+        renderEntry();
+        const c = $('recCard'), tb = $('topbar');
+        if (c) { const top = tb && getComputedStyle(tb).position !== 'static' ? tb.getBoundingClientRect().bottom : 0;
+          window.scrollTo({ top: Math.max(0, scrollY + c.getBoundingClientRect().top - top - 8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+        break;
+      }
       case 'tedit': taskDlg(el.dataset.id, !ed); break;
       case 'esave': taskSave(); break;
       case 'eby':

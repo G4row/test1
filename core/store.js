@@ -349,7 +349,7 @@
     return writeAll(tables, source(parsed)).then(function () {
       var s = { v: 1, user: name, userId: userId, since: new Date().toISOString(), device: device() };
       lsSet(LS.session, JSON.stringify(s));
-      return window.WSKApps ? WSKApps.hydrate(tables, s, parsed && parsed.fileName) : null;     // hand the data to WSK, Sector check, rep2, g4r2o0w, Budget
+      return window.WSKApps ? WSKApps.hydrate(tables, s, parsed && parsed.fileName) : null;     // hand the data to WSK, Sector check, rep2, Warehouse finder, Budget
     }).then(function () { return persist(); }).then(function () { return session(); });
   }
   function replaceAll(parsed) {

@@ -215,7 +215,7 @@
   function appTop() { var a = document.getElementById('scrApp'); return a && !a.hidden ? document.getElementById('topbar') : null; }
   document.addEventListener('DOMContentLoaded', function () {
     WSKMenu.mount(appTop, {
-      user: sess.user, site: tx('site'),
+      user: sess.user, site: tx('site'), langs: LANGS,          // this file has en / nl / hr
       extra: { items: [{ label: tx('cfg'), run: function () { var w = document.querySelector('#topbar .who'); if (w) w.click(); } }] },
       onExit: function () { try { sessionStorage.removeItem('wskt_intro_sector'); } catch (e) { /* ignore */ } location.reload(); }
     });

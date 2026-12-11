@@ -10,7 +10,7 @@ window.WSK_SCHEMA = {
   "version": 2,
   "instructions": [
     "WSK Toolbox - master workbook",
-    "Loaded once at sign-in. Every module (WSK, Sector check, rep2, g4r2o0w, Budget) gets its data from here, and what you do in a module is saved back here.",
+    "Loaded once at sign-in. Every module (WSK, Sector check, rep2, Warehouse finder, Budget) gets its data from here, and what you do in a module is saved back here.",
     "One sheet = one table. Sheets link to each other through ID columns (see _Schema, column References).",
     "Sheets are recognised by NAME. Unknown sheets and unknown columns are kept and saved back unchanged.",
     "WSK sheets (Settings, Clients, Racks, MasterData, Stock, Inbound, Orders, Outbound) are read by WSK by column order: keep the order.",
@@ -149,24 +149,22 @@ window.WSK_SCHEMA = {
         ["Text", "text", 1, "", "Message"], ["CreatedAt", "datetime", 0, "", "When"]
       ] },
 
-    { "name": "Favorites", "modules": ["places"], "key": "ShopID",
-      "desc": "g4r2o0w: favourite coffeeshops.", "aliases": ["Omiljeni"],
+    { "name": "Warehouses", "modules": ["whf"], "key": "WarehouseID",
+      "desc": "Warehouse finder: warehouses and companies added by users (the starting list is in the app).", "aliases": ["Skladista", "Skladišta", "Magazijnen"],
       "cols": [
-        ["ShopID", "text", 1, "", "Coffeeshop ID (s001… or a new one)"], ["Name", "text", 0, "", "Name"], ["City", "text", 0, "", "City"],
-        ["Address", "text", 0, "", "Address"], ["UserID", "text", 0, "Users.UserID", "Who added it"], ["CreatedAt", "datetime", 0, "", "When"]
-      ] },
-    { "name": "Reviews", "modules": ["places"], "key": "ReviewID",
-      "desc": "g4r2o0w: own reviews (rating 1–5 = the leaf).", "aliases": ["Recenzije"],
-      "cols": [
-        ["ReviewID", "text", 1, "", "Unique review ID"], ["ShopID", "text", 1, "", "Coffeeshop ID"], ["User", "text", 0, "", "User name"],
-        ["Rating", "int", 0, "", "1–5"], ["Text", "text", 0, "", "Review"], ["SmokeInside", "text", 0, "", "yes / no / empty"], ["CreatedAt", "datetime", 0, "", "When"]
-      ] },
-    { "name": "Places", "modules": ["places"], "key": "ShopID",
-      "desc": "g4r2o0w: coffeeshops added by users (the 565 from the list are in the app).", "aliases": ["Mjesta"],
-      "cols": [
-        ["ShopID", "text", 1, "", "Coffeeshop ID"], ["City", "text", 1, "", "City"], ["Name", "text", 1, "", "Name"], ["Address", "text", 0, "", "Address"],
-        ["SmokeInside", "text", 0, "", "yes / no / empty"], ["GooglePlaceID", "text", 0, "", "Google place ID (the only Google data kept)"],
+        ["WarehouseID", "text", 1, "", "ID (u… = added in the app)"], ["Name", "text", 1, "", "Name"], ["Company", "text", 0, "", "Company"],
+        ["Place", "text", 1, "", "Place / city"], ["Address", "text", 0, "", "Address"], ["Category", "text", 0, "", "food / retail / ecom / 3pl / tech"],
+        ["Lat", "number", 0, "", "Latitude"], ["Lng", "number", 0, "", "Longitude"], ["GooglePlaceID", "text", 0, "", "Google place ID"],
         ["AddedBy", "text", 0, "", "User name"], ["CreatedAt", "datetime", 0, "", "When"]
+      ] },
+    { "name": "WhTracker", "modules": ["whf"], "key": "TrackID",
+      "desc": "Warehouse finder: job applications per user (status, favourite, own rating, note).", "aliases": ["Prijave", "Sollicitaties", "Applications"],
+      "cols": [
+        ["TrackID", "text", 1, "", "UserID:WarehouseID"], ["WarehouseID", "text", 1, "", "w01… from the list or u… (Warehouses)"], ["Name", "text", 0, "", "Warehouse"],
+        ["Place", "text", 0, "", "Place"], ["UserID", "text", 0, "Users.UserID", "User"],
+        ["Status", "text", 0, "", "want / applied / interview / offer / rejected"], ["Favorite", "text", 0, "", "yes / empty"],
+        ["Rating", "int", 0, "", "1–5"], ["Note", "text", 0, "", "Pay, shifts, agency, contact"], ["AppliedAt", "date", 0, "", "Application sent"],
+        ["UpdatedAt", "datetime", 0, "", "Last change"]
       ] }
   ]
 };

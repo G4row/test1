@@ -5,7 +5,9 @@
      [IMPORT EXCEL]  a master Excel replaces the data on this device
      [CLEAN CACHE]   deletes everything this site stored on this device
      Sign out
-   WSKMenu.mount(hostSelector, { user, extra: { title, items: [{ label, run }] }, onImported, onExit, site })
+   Next to the ≡: [$] donations (bunq / PayPal) and the language list; a new language reloads the page.
+   WSKMenu.mount(hostSelector, { user, extra: { title, items: [{ label, run }] }, onImported, onExit, site, langs })
+   (langs: the languages to offer, default all 8)
    (onExit: after [CLEAN CACHE] / sign-out, default = the toolbox sign-in; site: the name in the texts)
    Self-contained: own CSS (ids/classes start with wskt-), own dialog and
    toast, own texts in the 8 toolbox languages.
@@ -22,6 +24,7 @@
 
   var D = {
     hr: {
+      donate: 'Donacije', don_hint: 'Hvala na podršci!', lang: 'Jezik', lang_hint: 'Stranica se ponovno učita na odabranom jeziku. Moduli bez tog jezika ostaju na engleskom.',
       menu: 'Izbornik', sec_excel: 'Master Excel', sec_dev: 'Ovaj uređaj', sec_mod: 'Modul', out: 'Odjava',
       excel_hint: 'Spremi preuzima sve podatke iz svih modula. Import zamjenjuje podatke na ovom uređaju.',
       clean_hint: 'Briše sve što je {site} spremio na ovom uređaju i vraća na prijavu.',
@@ -34,6 +37,7 @@
       cancel: 'Odustani', err: 'Nešto nije u redu: {e}'
     },
     en: {
+      donate: 'Donations', don_hint: 'Thanks for the support!', lang: 'Language', lang_hint: 'The page reloads in the chosen language. Modules without it stay in English.',
       menu: 'Menu', sec_excel: 'Master Excel', sec_dev: 'This device', sec_mod: 'Module', out: 'Sign out',
       excel_hint: 'Save downloads the data of every module. Import replaces the data on this device.',
       clean_hint: 'Deletes everything {site} stored on this device and goes back to sign-in.',
@@ -46,6 +50,7 @@
       cancel: 'Cancel', err: 'Something went wrong: {e}'
     },
     nl: {
+      donate: 'Donaties', don_hint: 'Bedankt voor de steun!', lang: 'Taal', lang_hint: 'De pagina laadt opnieuw in de gekozen taal. Modules zonder die taal blijven Engels.',
       menu: 'Menu', sec_excel: 'Master Excel', sec_dev: 'Dit apparaat', sec_mod: 'Module', out: 'Uitloggen',
       excel_hint: 'Opslaan downloadt de gegevens van alle modules. Importeren vervangt de gegevens op dit apparaat.',
       clean_hint: 'Wist alles wat {site} op dit apparaat heeft opgeslagen en gaat terug naar inloggen.',
@@ -58,6 +63,7 @@
       cancel: 'Annuleren', err: 'Er ging iets mis: {e}'
     },
     pl: {
+      donate: 'Darowizny', don_hint: 'Dziękujemy za wsparcie!', lang: 'Język', lang_hint: 'Strona wczyta się ponownie w wybranym języku. Moduły bez tego języka zostają po angielsku.',
       menu: 'Menu', sec_excel: 'Master Excel', sec_dev: 'To urządzenie', sec_mod: 'Moduł', out: 'Wyloguj',
       excel_hint: 'Zapisz pobiera dane ze wszystkich modułów. Import zastępuje dane na tym urządzeniu.',
       clean_hint: 'Usuwa wszystkie dane zapisane przez {site} na tym urządzeniu i wraca do logowania.',
@@ -70,6 +76,7 @@
       cancel: 'Anuluj', err: 'Coś poszło nie tak: {e}'
     },
     pt: {
+      donate: 'Donativos', don_hint: 'Obrigado pelo apoio!', lang: 'Idioma', lang_hint: 'A página volta a carregar no idioma escolhido. Os módulos sem esse idioma ficam em inglês.',
       menu: 'Menu', sec_excel: 'Master Excel', sec_dev: 'Este dispositivo', sec_mod: 'Módulo', out: 'Terminar sessão',
       excel_hint: 'Guardar descarrega os dados de todos os módulos. Importar substitui os dados neste dispositivo.',
       clean_hint: 'Apaga tudo o que {site} guardou neste dispositivo e volta ao início de sessão.',
@@ -82,6 +89,7 @@
       cancel: 'Cancelar', err: 'Algo correu mal: {e}'
     },
     et: {
+      donate: 'Annetused', don_hint: 'Aitäh toetuse eest!', lang: 'Keel', lang_hint: 'Leht laaditakse valitud keeles uuesti. Selle keeleta moodulid jäävad inglise keelde.',
       menu: 'Menüü', sec_excel: 'Master Excel', sec_dev: 'See seade', sec_mod: 'Moodul', out: 'Logi välja',
       excel_hint: 'Salvesta laadib alla kõigi moodulite andmed. Import asendab selle seadme andmed.',
       clean_hint: 'Kustutab kõik, mille {site} on sellesse seadmesse salvestanud, ja viib tagasi sisselogimisse.',
@@ -94,6 +102,7 @@
       cancel: 'Tühista', err: 'Midagi läks valesti: {e}'
     },
     es: {
+      donate: 'Donaciones', don_hint: '¡Gracias por el apoyo!', lang: 'Idioma', lang_hint: 'La página se recarga en el idioma elegido. Los módulos sin ese idioma quedan en inglés.',
       menu: 'Menú', sec_excel: 'Master Excel', sec_dev: 'Este dispositivo', sec_mod: 'Módulo', out: 'Cerrar sesión',
       excel_hint: 'Guardar descarga los datos de todos los módulos. Importar reemplaza los datos de este dispositivo.',
       clean_hint: 'Borra todo lo que {site} guardó en este dispositivo y vuelve al inicio de sesión.',
@@ -106,6 +115,7 @@
       cancel: 'Cancelar', err: 'Algo salió mal: {e}'
     },
     it: {
+      donate: 'Donazioni', don_hint: 'Grazie per il supporto!', lang: 'Lingua', lang_hint: 'La pagina si ricarica nella lingua scelta. I moduli senza quella lingua restano in inglese.',
       menu: 'Menu', sec_excel: 'Master Excel', sec_dev: 'Questo dispositivo', sec_mod: 'Modulo', out: 'Esci',
       excel_hint: 'Salva scarica i dati di tutti i moduli. Importa sostituisce i dati su questo dispositivo.',
       clean_hint: 'Cancella tutto ciò che {site} ha salvato su questo dispositivo e torna all’accesso.',
@@ -139,6 +149,29 @@
     '#wskt-bar .wskt-ib{width:38px;height:38px;display:grid;place-items:center;background:rgba(3,12,5,.88);border:1px solid #1f7a3a;color:#7d8f82}' +
     '#wskt-bar .wskt-ib:hover,#wskt-bar .wskt-ib[aria-expanded="true"]{border-color:#00ff41;background:#062b11;color:#b6ffc8}' +
     '#wskt-bar .wskt-ib svg{width:19px;height:19px}' +
+    /* [$] donations: matrix rain behind the sign, like the sign-in screen */
+    '#wskt-bar .wskt-don{position:relative;overflow:hidden;color:#00ff41;box-shadow:0 0 10px rgba(0,255,65,.15)}' +
+    '#wskt-bar .wskt-don[aria-expanded="true"]{box-shadow:0 0 14px rgba(0,255,65,.35)}' +
+    '#wskt-bar .wskt-rain{position:absolute;inset:0;display:flex;justify-content:space-around;overflow:hidden;font:400 8px/1.05 ' + F + ';color:#00ff41;opacity:.38;pointer-events:none}' +
+    '#wskt-bar .wskt-rain i{font-style:normal;writing-mode:vertical-rl;text-orientation:upright;animation:wskt-fall 3.2s linear infinite}' +
+    '#wskt-bar .wskt-rain i:nth-child(2){animation-duration:2.4s;animation-delay:-1.1s}#wskt-bar .wskt-rain i:nth-child(3){animation-duration:2.9s;animation-delay:-.6s}' +
+    '@keyframes wskt-fall{from{transform:translateY(-50%)}to{transform:translateY(0)}}' +
+    '#wskt-bar .wskt-sign{position:relative;font:700 21px/1 ' + F + ';color:#00ff41;text-shadow:0 0 9px rgba(0,255,65,.85);animation:wskt-flick 6s steps(1) infinite}' +
+    '@keyframes wskt-flick{0%,100%{opacity:1}91%{opacity:.55}92%{opacity:1}95%{opacity:.7}96%{opacity:1}}' +
+    /* language: globe + the code of the current language */
+    '#wskt-bar .wskt-lg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#b6ffc8}' +
+    '#wskt-bar .wskt-lg svg{width:15px;height:15px;color:#00ff41}' +
+    '#wskt-bar .wskt-lg b{font:700 10px/1 ' + F + ';letter-spacing:.06em}' +
+    '#wskt-bar .wskt-menu.sm{width:240px}' +
+    '#wskt-bar .wskt-opts a{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;color:#a6f0bb;border-top:1px solid #0f4d22;font-size:14px;letter-spacing:.04em;text-decoration:none}' +
+    '#wskt-bar .wskt-opts a:first-child{border-top:0}#wskt-bar .wskt-opts a:hover{background:#062b11;color:#e6ffec}' +
+    '#wskt-bar .wskt-opts .ext{margin-left:auto;color:#5fd47f}' +
+    '#wskt-bar .wskt-opts .cd{width:24px;flex:none;font-weight:700;color:#00ff41;letter-spacing:.06em}' +
+    '#wskt-bar .wskt-opts [aria-checked="true"]{background:#00ff41;color:#020602}#wskt-bar .wskt-opts [aria-checked="true"] .cd{color:#020602}' +
+    '#wskt-bar .wskt-opts [aria-checked="true"]:hover{background:#b6ffc8;color:#020602}' +
+    '#wskt-bar .wskt-opts .ok{margin-left:auto;font-weight:700}' +
+    '@media (max-width:420px){#wskt-bar{gap:6px}#wskt-bar .wskt-ib{width:34px;height:34px}#wskt-bar .wskt-chip{max-width:24vw;padding:6px 7px;font-size:12px}#wskt-bar .wskt-sign{font-size:19px}}' +
+    '@media (prefers-reduced-motion:reduce){#wskt-bar .wskt-rain i,#wskt-bar .wskt-sign{animation:none}}' +
     '#wskt-bar .wskt-menu{position:absolute;right:0;top:calc(100% + 6px);width:270px;max-width:calc(100vw - 16px);max-height:calc(100vh - 90px);overflow-y:auto;z-index:2147481000;' +
       'background:#030c05;border:1px solid #1f7a3a;box-shadow:0 12px 40px rgba(0,0,0,.6);padding:12px;display:flex;flex-direction:column;gap:12px;text-align:left;color:#b6ffc8;font-size:14px}' +
     '#wskt-bar .wskt-menu[hidden]{display:none}' +
@@ -167,6 +200,14 @@
     '#wskt-toast.err{border-color:#ff6b5e;color:#ffb3ab}#wskt-toast[hidden]{display:none}' +
     '@media print{#wskt-bar,#wskt-toast{display:none!important}}';
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  var GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg>';
+  var RAIN = '<span class="wskt-rain" aria-hidden="true"><i>ｦ7ﾊﾂ3ｦ7ﾊﾂ3</i><i>3ﾈﾀ0ｷ3ﾈﾀ0ｷ</i><i>ﾐ0ｷ1ﾈﾐ0ｷ1ﾈ</i></span>';
+  var DONATE = [                                                       // the same links as on the sign-in screen
+    { label: 'iDEAL · bunq', href: 'https://bunq.me/g4row' },
+    { label: 'PayPal', href: 'https://www.paypal.com/donate/?hosted_button_id=8Q5SHNLLDPPGY' }
+  ];
+  var ALL_LANGS = ['hr', 'en', 'nl', 'pl', 'pt', 'et', 'es', 'it'];
+  var NAMES = { hr: 'Hrvatski', en: 'English', nl: 'Nederlands', pl: 'Polski', pt: 'Português', et: 'Eesti', es: 'Español', it: 'Italiano' };
 
   function style() {
     if (document.getElementById('wskt-menu-css')) return;
@@ -283,17 +324,36 @@
   }
   function exit() { if (opts.onExit) opts.onExit(); else location.replace(ROOT + 'index.html'); }   // back to the sign-in
   function site() { return opts.site || SITE; }
+  function setLang(l) {
+    if (!l || l === LANG) return;
+    try { localStorage.setItem('wskt_lang', l); } catch (e) { /* blocked */ }
+    LANG = l;
+    sync().catch(function () {}).then(function () { location.reload(); });   // the page and the module open again in it
+  }
   var ACT = { save: function () { save().catch(function () {}); }, imp: importExcel, clean: clean, out: signOut };
 
   /* ---------- the bar ---------- */
   var bar = null;
   function build() {
     var ex = opts.extra && opts.extra.items && opts.extra.items.length ? opts.extra : null;
+    var langs = (opts.langs && opts.langs.length ? opts.langs : ALL_LANGS).filter(function (l) { return NAMES[l]; });
+    var cur = langs.indexOf(LANG) > -1 ? LANG : (langs.indexOf('en') > -1 ? 'en' : langs[0]);
     var el = document.createElement('div');
     el.id = 'wskt-bar';
     el.innerHTML = '<span class="wskt-chip" title="' + esc(opts.user) + '">' + esc(opts.user) + '</span>' +
-      '<div class="wskt-mw"><button type="button" class="wskt-ib" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t('menu')) + '" title="' + esc(t('menu')) + '">' + ICON + '</button>' +
-      '<div class="wskt-menu" role="menu" hidden>' +
+      /* [$] donations */
+      '<div class="wskt-mw"><button type="button" class="wskt-ib wskt-don" data-wp="don" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t('donate')) + '" title="' + esc(t('donate')) + '">' + RAIN + '<span class="wskt-sign" aria-hidden="true">$</span></button>' +
+      '<div class="wskt-menu sm" data-wp="don" hidden><div><span class="wskt-lbl">' + esc(t('donate')) + '</span><div class="wskt-opts">' +
+        DONATE.map(function (d) { return '<a href="' + esc(d.href) + '" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">›</span><span>' + esc(d.label) + '</span><span class="ext" aria-hidden="true">↗</span></a>'; }).join('') +
+      '</div><p class="wskt-hint">' + esc(t('don_hint')) + '</p></div></div></div>' +
+      /* language */
+      (langs.length > 1 ? '<div class="wskt-mw"><button type="button" class="wskt-ib wskt-lg" data-wp="lg" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t('lang') + ': ' + NAMES[cur]) + '" title="' + esc(t('lang') + ': ' + NAMES[cur]) + '">' + GLOBE + '<b>' + cur.toUpperCase() + '</b></button>' +
+      '<div class="wskt-menu sm" data-wp="lg" role="menu" hidden><div><span class="wskt-lbl">' + esc(t('lang')) + '</span><div class="wskt-opts">' +
+        langs.map(function (l) { return '<button type="button" role="menuitemradio" aria-checked="' + (l === cur) + '" data-wl="' + l + '" lang="' + l + '"><span class="cd">' + l.toUpperCase() + '</span><span>' + esc(NAMES[l]) + '</span>' + (l === cur ? '<span class="ok" aria-hidden="true">✓</span>' : '') + '</button>'; }).join('') +
+      '</div><p class="wskt-hint">' + esc(t('lang_hint')) + '</p></div></div></div>' : '') +
+      /* ≡ menu */
+      '<div class="wskt-mw"><button type="button" class="wskt-ib" data-wp="menu" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t('menu')) + '" title="' + esc(t('menu')) + '">' + ICON + '</button>' +
+      '<div class="wskt-menu" data-wp="menu" role="menu" hidden>' +
         '<div><span class="wskt-lbl">' + esc(t('sec_excel')) + '</span><div class="wskt-opts">' +
           '<button type="button" role="menuitem" data-wa="save"><span class="ic">↓</span><span>[SAVE EXCEL]</span></button>' +
           '<button type="button" role="menuitem" data-wa="imp"><span class="ic">↑</span><span>[IMPORT EXCEL]</span></button>' +
@@ -306,19 +366,36 @@
         '</div><p class="wskt-hint">' + esc(t('clean_hint', { site: site() })) + '</p></div>' +
         '<button type="button" role="menuitem" class="wskt-out" data-wa="out">' + esc(t('out')) + '</button>' +
       '</div></div>';
-    var btn = el.querySelector('.wskt-ib'), panel = el.querySelector('.wskt-menu');
-    function open(on) { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); }
-    btn.addEventListener('click', function () { open(panel.hidden); });
-    panel.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var a = e.target.closest('[data-wa]'), x = e.target.closest('[data-wx]');
-      if (!a && !x) return;
-      open(false);
-      if (a) ACT[a.getAttribute('data-wa')]();
-      else ex.items[+x.getAttribute('data-wx')].run();
+    var btns = [].slice.call(el.querySelectorAll('button.wskt-ib')), panels = [].slice.call(el.querySelectorAll('.wskt-menu'));
+    function panelOf(b) { return el.querySelector('.wskt-menu[data-wp="' + b.getAttribute('data-wp') + '"]'); }
+    function fit(p) {                                   // keep an open list inside the screen
+      p.style.right = '';
+      var r = p.getBoundingClientRect(), W = document.documentElement.clientWidth;
+      if (r.left < 8) p.style.right = (r.left - 8) + 'px';
+      else if (r.right > W - 8) p.style.right = (r.right - (W - 8)) + 'px';
+    }
+    function closeAll() { panels.forEach(function (p) { p.hidden = true; }); btns.forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); }
+    function open(b, on) {
+      closeAll();
+      if (!on) return;
+      var p = panelOf(b);
+      p.hidden = false; b.setAttribute('aria-expanded', 'true'); fit(p);
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { open(b, panelOf(b).hidden); }); });
+    panels.forEach(function (p) {
+      p.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (e.target.closest('a[href]')) { closeAll(); return; }          // a donation link opens in a new tab
+        var a = e.target.closest('[data-wa]'), x = e.target.closest('[data-wx]'), l = e.target.closest('[data-wl]');
+        if (!a && !x && !l) return;
+        closeAll();
+        if (a) ACT[a.getAttribute('data-wa')]();
+        else if (x) ex.items[+x.getAttribute('data-wx')].run();
+        else setLang(l.getAttribute('data-wl'));
+      });
     });
-    document.addEventListener('click', function (e) { if (!panel.hidden && !el.contains(e.target)) open(false); }, true);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+    document.addEventListener('click', function (e) { if (!el.contains(e.target)) closeAll(); }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
     return el;
   }
   /* the bar goes into the page's own header (host: a selector, or a function that returns the element

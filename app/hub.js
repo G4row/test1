@@ -12,7 +12,7 @@
     { href: 'wsk/index.html', icon: 'warehouse', name: 'WAREHOUSE ARCHITECTURE' },
     { href: 'sector/index.html', icon: 'training', name: 'TRAINING' },
     { href: 'rep2/index.html', icon: 'comms', name: 'COMMUNICATION' },
-    { href: 'g4r2o0w/index.html', icon: 'places', name: 'COFFEESHOP FINDER' },
+    { href: 'whf/index.html', icon: 'whf', name: 'WAREHOUSE FINDER' },
     { href: 'budget/index.html', icon: 'budget', name: 'BUDGET' },
     { href: 'route/index.html', icon: 'route', name: 'FORKLIFT ROUTES' },
     { href: 'heat/index.html', icon: 'heat', name: 'HEAT MAP' }
@@ -23,7 +23,7 @@
   try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('wskt_intro_') === 0) sessionStorage.removeItem(k); }); } catch (e) { /* ignore */ }
   /* signed in before the modules were connected: hand the master Excel to them now */
   try { if (!localStorage.getItem('wskt_hydrated') && window.WSKApps) WSKApps.hydrateFromStore(); } catch (e) { /* ignore */ }
-  var GROUPS = [['core', 'Core'], ['warehouse', 'Warehouse architecture (WSK)'], ['training', 'Training'], ['comms', 'Communication'], ['places', 'Coffeeshop finder']];
+  var GROUPS = [['core', 'Core'], ['warehouse', 'Warehouse architecture (WSK)'], ['training', 'Training'], ['comms', 'Communication'], ['whf', 'Warehouse finder']];
 
   var mode = S.modeButton($('btnMode'));
   WSKi18n.list('data_view', { hr: ['Pregled tablica'], en: ['Table overview'], nl: ['Overzicht tabellen'], pl: ['Przegląd tabel'],

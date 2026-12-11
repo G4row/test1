@@ -1,7 +1,7 @@
 {
   "name": "WSK Toolbox",
   "short_name": "WSK",
-  "description": "Warehouse toolbox: warehouse architecture, training (KPI), communication, coffeeshop finder and budget. Works offline; data stays on the device.",
+  "description": "Warehouse toolbox: warehouse architecture, training (KPI), communication, warehouse finder, budget, forklift routes and heat map. Works offline; data stays on the device.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
